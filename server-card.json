@@ -69,7 +69,7 @@
         "additionalProperties": false,
         "properties": {
           "query": {
-            "description": "Indonesian legal search terms or topic. Required.",
+            "description": "Indonesian legal search terms or topic, as 2-8 key words (e.g. 'pesangon pekerja kontrak'), not a whole question: long questions can exceed the search time budget. Required.",
             "type": "string"
           },
           "law_id": {
@@ -276,6 +276,10 @@
           "versi": {
             "default": "asli",
             "description": "asli (default) = naskah asli yang diindeks; terkini = versi konsolidasi tidak resmi, hanya jika law.consolidation.available.",
+            "enum": [
+              "asli",
+              "terkini"
+            ],
             "type": "string"
           }
         },
@@ -333,6 +337,8 @@
           "law_id": {
             "anyOf": [
               {
+                "maximum": 2147483647,
+                "minimum": 1,
                 "type": "integer"
               },
               {
@@ -340,7 +346,7 @@
               }
             ],
             "default": null,
-            "description": "law_id Pasal.id jika sudah diketahui."
+            "description": "law_id integer 1–2147483647 dari hasil Pasal.id. Untuk peraturan yang belum tersedia, hilangkan ID dan sertakan kutipan/judul/deskripsi/URL sumber."
           },
           "law_type": {
             "anyOf": [
@@ -393,6 +399,8 @@
           "node_id": {
             "anyOf": [
               {
+                "maximum": 2147483647,
+                "minimum": 1,
                 "type": "integer"
               },
               {
@@ -400,7 +408,7 @@
               }
             ],
             "default": null,
-            "description": "node_id dari section yang bermasalah pada hasil read_law untuk koreksi OCR; jangan menebak ID ayat yang tidak dikembalikan."
+            "description": "node_id integer 1–2147483647 dari section yang bermasalah pada hasil read_law untuk koreksi OCR; jangan menebak ID ayat yang tidak dikembalikan."
           },
           "current_content": {
             "anyOf": [
@@ -436,7 +444,7 @@
               }
             ],
             "default": null,
-            "description": "Kutipan peraturan yang seharusnya muncul untuk report_type=search_failure, misalnya 'UU No. 27 Tahun 2022'."
+            "description": "Kutipan atau singkatan peraturan, misalnya 'UU No. 27 Tahun 2022' atau 'AB'. Dapat mengidentifikasi missing_regulation tanpa law_id; untuk search_failure, peraturan yang seharusnya muncul."
           },
           "reference_url": {
             "anyOf": [
