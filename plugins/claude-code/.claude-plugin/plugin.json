@@ -1,16 +1,23 @@
 {
   "name": "pasal-id",
+  "displayName": "Pasal.id — Hukum Indonesia",
   "version": "2.1.0",
-  "description": "Search Indonesian legislation (UU, PP, Perpres, Permen, Perda) and Constitutional Court (MK) decisions with verified citations, legal-force status, and four guided legal-research skills.",
+  "description": "Search 200,000+ Indonesian laws (UU, PP, Perpres, Permen, Perda, UUD 1945) and Constitutional Court (MK) decisions with verified Pasal text, legal-force status, and four guided legal-research skills.",
   "author": {
     "name": "Aturio",
+    "url": "https://pasal.id",
     "email": "halo@pasal.id"
   },
   "homepage": "https://pasal.id/hubungkan",
+  "documentationUrl": "https://pasal.id/hubungkan",
+  "supportUrl": "https://pasal.id/hubungkan",
+  "privacyPolicyUrl": "https://pasal.id/privasi",
+  "termsOfServiceUrl": "https://pasal.id/ketentuan",
   "repository": "https://github.com/Aturio/pasal-id-mcp",
   "license": "AGPL-3.0",
   "keywords": [
     "indonesia",
+    "hukum-indonesia",
     "indonesian-law",
     "legal-research",
     "regulations",
