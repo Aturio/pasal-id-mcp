@@ -3,7 +3,7 @@ name: find-mk-decisions
 description: Discover Indonesian Constitutional Court (MK) cases by reviewed law, case/topic and supported metadata filters, with dates, outcome categories and reader links. Use for case discovery; do not use for Supreme Court (MA) cases, full judgment reasoning, verbatim orders or dissent attribution.
 ---
 
-Find MK case metadata for further examination. The tool names below refer to this plugin's Pasal.id MCP. These tools support discovery; they do not provide a reliable judgment-reader contract for holdings, ratio or verbatim orders.
+Find MK case metadata for further examination. The tool names below refer to this plugin's Pasal MCP. These tools support discovery; they do not provide a reliable judgment-reader contract for holdings, ratio or verbatim orders.
 
 1. If the user names the reviewed law, resolve it with `resolve_law(reference=...)`. Check candidates and reuse the returned canonical identity. For judicial review, call `search_court_decisions(reviewed_law=str(law_id), lane="puu", limit=10)`; `reviewed_law` is a string even when it carries a numeric returned ID.
 2. For other requests, use a specific case/topic `query` or supported filters: `lane` (`puu`, `skln`, `phpu`, `phpkada`), `year`, `amar`, `jenis_pengujian`, `has_dissent`, or `judge`. Apply only filters the request supports; do not guess a lane or judge identity.

@@ -3,7 +3,7 @@ name: verify-indonesian-law-citation
 description: Verify an Indonesian legislative citation or quotation against retrieved Pasal text, identify the canonical instrument, and return pinpoint links. Use for checking a draft citation or reading a named provision, not for certifying court holdings or a complete historical consolidation.
 ---
 
-Use this workflow when the user names an Indonesian regulation or asks whether a legislative quotation is accurate. The tool names below refer to this plugin's Pasal.id MCP. Preserve the user's scope and output preferences; this skill does not authorize sending reports or uploading drafts.
+Use this workflow when the user names an Indonesian regulation or asks whether a legislative quotation is accurate. The tool names below refer to this plugin's Pasal MCP. Preserve the user's scope and output preferences; this skill does not authorize sending reports or uploading drafts.
 
 1. Call `resolve_law(reference=...)` with the supplied citation, title or shorthand. For local instruments, use the named issuing jurisdiction as `region`. Check returned identity and candidates; clarify a material ambiguity before choosing a law. Reuse the returned integer `law_id` in later calls.
 2. Call `get_law_context(law=law_id, detail="summary")` for recorded status and availability. Then call `read_law(law=law_id, selector="pasal 65")`, replacing the selector with the requested provision. Read an Ayat within the returned Pasal; do not invent an Ayat selector. Request `penjelasan pasal 65` only if relevant and available.

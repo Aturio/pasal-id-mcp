@@ -10,7 +10,7 @@ For a substantive memo, organize the evidence around issues:
 
 Follow with short operative Indonesian quotations, relevant recorded status/amendment evidence, and the remaining research scope. An English answer can translate a clause, but preserve its Indonesian quotation and identify the translation.
 
-The tool's `source.official_url` or `source.pdf_url`, when present and not withheld, can support source verification; do not manufacture those fields or URLs. Prefer supplied Pasal.id reader links for user navigation. A missing provenance field means unavailable provenance, not a license to infer it.
+The tool's `source.official_url` or `source.pdf_url`, when present and not withheld, can support source verification; do not manufacture those fields or URLs. Prefer supplied Pasal reader links for user navigation. A missing provenance field means unavailable provenance, not a license to infer it.
 
 For local instruments, ensure the selected issuing locality matches the request. National law can be contextual evidence; distinguish it from the requested local rule. For several ministries or common instrument numbers, compare the returned issuing body and identity rather than accepting the first hit.
 

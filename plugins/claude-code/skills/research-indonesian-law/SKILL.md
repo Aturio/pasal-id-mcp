@@ -3,7 +3,7 @@ name: research-indonesian-law
 description: Research an Indonesian legal topic using keyword discovery, focused provision reading, and a source-linked memo with coverage limits. Use when the relevant legislation is unknown, including local regulations; do not use for matter-document review, autonomous monitoring, or unsupported court holdings.
 ---
 
-Find the legislative evidence needed for the user's issue. The tool names below refer to this plugin's Pasal.id MCP. Follow the user's requested scope, depth and language. General legal vocabulary is usually sufficient; do not collect names, government identifiers, addresses or confidential matter details for discovery.
+Find the legislative evidence needed for the user's issue. The tool names below refer to this plugin's Pasal MCP. Follow the user's requested scope, depth and language. General legal vocabulary is usually sufficient; do not collect names, government identifiers, addresses or confidential matter details for discovery.
 
 1. Translate the issue into specific Indonesian legal terms. If a local-regulation jurisdiction is missing and materially changes the answer, clarify it. `region` means the instrument's issuing locality, not the user's residence.
 2. Use `search_legal` to find leads. For an unknown regional topic, start with the requested `region` and `limit=20`, and inspect the candidate titles across that result window. A smaller window can suffice for a narrow topic. Apply requested filters with their real schema: `regulation_types` and `status` are arrays, for example `status=["berlaku", "diubah"]`. Do not silently exclude revoked laws when history matters. Keyword search does not support Boolean query syntax or semantic similarity claims.

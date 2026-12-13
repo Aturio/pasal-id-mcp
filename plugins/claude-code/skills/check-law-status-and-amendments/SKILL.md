@@ -3,7 +3,7 @@ name: check-law-status-and-amendments
 description: Trace an Indonesian regulation's recorded status, amendments, repeal links and MK reviews, and compare retrieved base and amending provisions. Use for status or change questions; disclose incomplete chains and do not certify complete consolidated or historical as-of-date law.
 ---
 
-Trace recorded evidence and compare the text that is actually available. The tool names below refer to this plugin's Pasal.id MCP. Preserve the user's issue and requested date; do not silently substitute today's recorded status for historical law.
+Trace recorded evidence and compare the text that is actually available. The tool names below refer to this plugin's Pasal MCP. Preserve the user's issue and requested date; do not silently substitute today's recorded status for historical law.
 
 1. Resolve the base instrument with `resolve_law(reference=...)`, checking type, number, year and locality. Clarify material ambiguity, then reuse its returned integer `law_id`.
 2. Call `get_law_context(law=law_id, detail="summary")` and `detail="relationships"`. Read the stored status together with certainty/uncertainty notes and integrity-withholding indicators. Compare each group's returned length with its total or completeness indication; a capped slice is not an exhaustive chain.
