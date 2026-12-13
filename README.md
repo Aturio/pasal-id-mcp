@@ -4,6 +4,9 @@ Search Indonesian regulations, resolve legal citations, and read the articles yo
 
 This repository contains the public manifest, schema snapshot, and connection guides for the **hosted** Pasal.id MCP service. No local server installation or Docker build is needed.
 
+[![Install in VS Code](https://img.shields.io/badge/VS_Code-Install_Pasal.id_MCP-007ACC?style=flat-square&logo=visualstudiocode&logoColor=white)](https://vscode.dev/redirect/mcp/install?name=pasal-id&config=%7B%22name%22%3A%22pasal-id%22%2C%22type%22%3A%22http%22%2C%22url%22%3A%22https%3A%2F%2Fmcp.pasal.id%2Fmcp%22%7D)
+[![Install in Cursor](https://img.shields.io/badge/Cursor-Install_Pasal.id_MCP-111111?style=flat-square)](https://cursor.com/en/install-mcp?name=pasal-id&config=eyJ1cmwiOiJodHRwczovL21jcC5wYXNhbC5pZC9tY3AifQ%3D%3D)
+
 | | |
 |---|---|
 | Endpoint | `https://mcp.pasal.id/mcp` |
@@ -15,13 +18,28 @@ This repository contains the public manifest, schema snapshot, and connection gu
 
 ## Connect
 
-### Claude Code
+### Claude Code (MCP or full plugin with 4 legal skills)
 
 ```bash
 claude mcp add --transport http pasal-id https://mcp.pasal.id/mcp
 ```
 
+Or install the Claude Code plugin (bundles `https://mcp.pasal.id/mcp` + four Indonesian legal-research skills):
+
+```text
+/plugin marketplace add Aturio/pasal-id-mcp
+/plugin install pasal-id@pasal-id-plugins
+```
+
 Complete the browser login when prompted. In Claude Desktop or Claude on the web, add the same URL through **Customize → Connectors → Add custom connector** (not `claude_desktop_config.json`), then connect your Pasal.id account. On Claude Desktop, fully quit (`Cmd+Q` on macOS / Quit from tray on Windows) and reopen if tools do not appear.
+
+### Gemini CLI (extension or direct MCP)
+
+```bash
+gemini extensions install https://github.com/Aturio/pasal-id-mcp
+```
+
+Then launch `gemini` and run `/mcp auth pasal-id`. (Or add only the MCP endpoint via `gemini mcp add --scope user --transport http pasal-id https://mcp.pasal.id/mcp`.)
 
 ### Codex CLI and app
 

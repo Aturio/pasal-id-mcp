@@ -1,0 +1,22 @@
+{
+  "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
+  "name": "pasal-id-plugins",
+  "description": "Official Pasal.id plugins for grounded Indonesian legislation and Constitutional Court (MK) research.",
+  "owner": {
+    "name": "Aturio",
+    "email": "halo@pasal.id"
+  },
+  "plugins": [
+    {
+      "name": "pasal-id",
+      "description": "Search Indonesian legislation (UU, PP, Perpres, Permen, Perda) and Constitutional Court (MK) decisions with verified citations, legal-force status, and four guided legal-research skills.",
+      "author": {
+        "name": "Aturio",
+        "email": "halo@pasal.id"
+      },
+      "category": "productivity",
+      "source": "./plugins/claude-code",
+      "homepage": "https://pasal.id/hubungkan"
+    }
+  ]
+}

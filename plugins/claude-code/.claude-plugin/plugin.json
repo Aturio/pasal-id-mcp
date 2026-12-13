@@ -1,0 +1,20 @@
+{
+  "name": "pasal-id",
+  "version": "2.1.0",
+  "description": "Search Indonesian legislation (UU, PP, Perpres, Permen, Perda) and Constitutional Court (MK) decisions with verified citations, legal-force status, and four guided legal-research skills.",
+  "author": {
+    "name": "Aturio",
+    "email": "halo@pasal.id"
+  },
+  "homepage": "https://pasal.id/hubungkan",
+  "repository": "https://github.com/Aturio/pasal-id-mcp",
+  "license": "AGPL-3.0",
+  "keywords": [
+    "indonesia",
+    "indonesian-law",
+    "legal-research",
+    "regulations",
+    "constitutional-court",
+    "mcp"
+  ]
+}

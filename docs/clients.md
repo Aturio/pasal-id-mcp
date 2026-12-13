@@ -10,6 +10,13 @@ The [website connection guide](https://pasal.id/hubungkan) ([English](https://pa
 claude mcp add --transport http pasal-id https://mcp.pasal.id/mcp
 ```
 
+Or install the [Claude Code plugin](../plugins/claude-code/README.md) (bundles the MCP server plus four Indonesian legal-research skills):
+
+```text
+/plugin marketplace add Aturio/pasal-id-mcp
+/plugin install pasal-id@pasal-id-plugins
+```
+
 Complete OAuth when prompted; use `/mcp` in Claude Code to inspect the connection or authenticate. For automation, set `PASAL_MCP_TOKEN` in your shell or secret manager and use:
 
 ```bash
@@ -61,7 +68,7 @@ Run `codex mcp list` (or `/mcp` inside Codex) to inspect configured servers. See
 
 ## Cursor
 
-Put this in `.cursor/mcp.json` for a project or `~/.cursor/mcp.json` for your user, then complete browser OAuth:
+[One-click install in Cursor](https://cursor.com/en/install-mcp?name=pasal-id&config=eyJ1cmwiOiJodHRwczovL21jcC5wYXNhbC5pZC9tY3AifQ%3D%3D), or put this in `.cursor/mcp.json` for a project or `~/.cursor/mcp.json` for your user, then complete browser OAuth:
 
 ```json
 {
@@ -92,7 +99,7 @@ If IDE OAuth loops after a Cursor callback shift (between `cursor://anysphere.cu
 
 ## VS Code
 
-Run **MCP: Add Server** and choose an HTTP server, or add `.vscode/mcp.json` (OAuth):
+[One-click install in VS Code](https://vscode.dev/redirect/mcp/install?name=pasal-id&config=%7B%22name%22%3A%22pasal-id%22%2C%22type%22%3A%22http%22%2C%22url%22%3A%22https%3A%2F%2Fmcp.pasal.id%2Fmcp%22%7D), run **MCP: Add Server** and choose an HTTP server, or add `.vscode/mcp.json` (OAuth):
 
 ```json
 {
@@ -132,6 +139,14 @@ Personal access token alternative (`promptString` keeps the token out of checked
 VS Code uses the top-level `servers` key. Start the server and finish OAuth. See [VS Code's MCP documentation](https://code.visualstudio.com/docs/agent-customization/mcp-servers).
 
 ## Gemini CLI
+
+Install the full [Gemini CLI extension](../gemini-extension.json) (includes `httpUrl` MCP config and Indonesian legal-research context):
+
+```bash
+gemini extensions install https://github.com/Aturio/pasal-id-mcp
+```
+
+Or register only the MCP server:
 
 ```bash
 gemini mcp add --scope user --transport http pasal-id https://mcp.pasal.id/mcp

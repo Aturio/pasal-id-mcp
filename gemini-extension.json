@@ -1,0 +1,11 @@
+{
+  "name": "pasal-id",
+  "version": "2.1.0",
+  "description": "Search Indonesian legislation (UU, PP, Perpres, Permen, Perda) and Constitutional Court (MK) decisions with verified citations, legal-force status, and official source links.",
+  "mcpServers": {
+    "pasal-id": {
+      "httpUrl": "https://mcp.pasal.id/mcp"
+    }
+  },
+  "contextFileName": "GEMINI.md"
+}
