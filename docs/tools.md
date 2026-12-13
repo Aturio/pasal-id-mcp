@@ -4,7 +4,8 @@ The live interface exposes six research/feedback tools plus `ping` (seven tools 
 The public [server card](https://mcp.pasal.id/.well-known/mcp/server-card.json) and
 [checked-in snapshot](../server-card.json) document their input schemas. Authenticated
 MCP `tools/list` is authoritative for the executable contract. Snapshot refreshed
-on October 3, 2026; the runtime reports version 2.0.0.
+on December 13, 2026; the runtime reports version `2.1.0` (FastMCP `4.2.9`, dual-era
+`2025-11-25` stateful + `2026-07-28` stateless).
 
 Research tools return structured results and diagnostics; `ping` is a small
 liveness response. Data errors are typed (`error_code`, `message`, `recovery.suggestion`,
@@ -14,20 +15,20 @@ cursors, truncation flags). Workflow: `resolve_law` -> `get_law_context` ->
 
 ## `search_legal`
 
-WHEN the relevant law is unknown, search Indonesian legal text with validated filters. Canonical workflow: search_legal -> resolve_law/get_law_context -> read_law. Use normal Bahasa Indonesia terms; avoid boolean operator syntax.
+Search Indonesian legislation full text with validated filters and return ranked law/Pasal snippets, `law_id`s, reader URLs, and diagnostics. Use when the relevant law is unknown (prefer `resolve_law` → `get_law_context` → `read_law` when a law is named). Use normal Indonesian keywords; avoid boolean operator syntax.
 
 | Parameter | Type | Notes |
 |---|---|---|
-| `query` | string | **required** — Indonesian legal terms, topic, or citation fragment. |
-| `law_id` | integer | Optional canonical law_id for within-law search. |
-| `regulation_types` | array | Optional regulation type filters, e.g. ['UU', 'PP']. |
+| `query` | string | **required** — Indonesian legal keywords, topic, or citation fragment. |
+| `law_id` | integer | Optional canonical `law_id` for within-law search. |
+| `regulation_types` | array of strings | Optional regulation type filters, e.g. `["UU", "PP"]`. |
 | `year` | integer | Exact enactment year filter. |
 | `year_from` | integer | Inclusive start year. |
 | `year_to` | integer | Inclusive end year. |
-| `status` | array of strings | Optional status filters: berlaku, diubah, dicabut, tidak_berlaku; for example `["berlaku", "diubah"]`. |
-| `issuing_body` | string | Optional issuing body or abbreviation, e.g. DPR, Presiden or OJK. |
-| `region` | string | Issuing jurisdiction for local regulations, e.g. DKI Jakarta or Kota Bekasi. |
-| `limit` | integer | Maximum results. Default 10; server clamp 1-20. |
+| `status` | array of enum | Optional force-status filters: `berlaku`, `diubah`, `dicabut`, `tidak_berlaku`; for example `["berlaku", "diubah"]`. |
+| `issuing_body` | string | Optional issuing body or abbreviation, e.g. `DPR`, `Presiden`, or `OJK`. |
+| `region` | string | Issuing jurisdiction for local regulations, e.g. `DKI Jakarta` or `Kota Bekasi`. |
+| `limit` | integer | Maximum results. Default `10`; server clamp `1`–`20`. |
 
 Granular search: governor regulations about wastewater in DKI Jakarta.
 
@@ -43,7 +44,7 @@ Topic search with a year floor; diagnostics explain any relaxation applied.
 
 ## `resolve_law`
 
-WHEN a law is named by citation, title, or shorthand, resolve it to one canonical law_id. Canonical workflow: resolve_law -> get_law_context -> read_law.
+Resolve an Indonesian law citation, title, or shorthand to one canonical `law_id` and return law metadata, status, official source links, and candidates on ambiguity. Use before `get_law_context` or `read_law`.
 
 | Parameter | Type | Notes |
 |---|---|---|
@@ -64,12 +65,12 @@ Ambiguous shorthand returns candidates (UU 1/2023 vs UU 1/1946) instead of guess
 
 ## `get_law_context`
 
-WHEN a law_id is known, get compact status, outline, or relationship context before reading text. Canonical workflow: resolve_law -> get_law_context -> read_law.
+Get compact context for a known Indonesian law and return force status, structure outline, recorded amendment/MK relationships, and `law.consolidation` availability. Call before `read_law` to verify current legal status and pick compact selectors.
 
 | Parameter | Type | Notes |
 |---|---|---|
-| `law` | integer \| string | **required** — Canonical law_id or a citation string accepted by resolve_law. |
-| `detail` | string | `summary` (default), `outline`, or `relationships`; outline helps choose read_law selectors. |
+| `law` | integer \| string | **required** — Canonical `law_id` or a citation string accepted by `resolve_law`. |
+| `detail` | enum | `summary` (default), `outline`, or `relationships`; `outline` helps choose `read_law` selectors. |
 
 ~2KB orientation: status, structure counts, top-level outline.
 
@@ -85,15 +86,15 @@ Typed relationship groups: amendments, court reviews, related works.
 
 ## `read_law`
 
-WHEN a law is known and text is needed, read by forgiving selector strings. Canonical workflow: resolve_law -> get_law_context -> read_law. Invalid selectors return typed invalid_selector errors with recovery guidance.
+Read full text of a known Indonesian law by selector, returning matching Pasal/BAB/Penjelasan sections, reader URLs, source metadata, and cursor pagination. Invalid selectors return typed `invalid_selector` errors with recovery guidance.
 
 | Parameter | Type | Notes |
 |---|---|---|
-| `law` | integer \| string | **required** — Canonical law_id or a citation string accepted by resolve_law. |
-| `selector` | string | **required** — Selector string: all, pasal 27, pasal 27-30, comma-separated ranges, bab III, menimbang, mengingat, penjelasan umum, penjelasan pasal 5, lampiran. |
-| `max_chars` | integer | Maximum aggregate characters. Default 30000; server clamp 1000-100000. |
+| `law` | integer \| string | **required** — Canonical `law_id` or a citation string accepted by `resolve_law`. |
+| `selector` | string | **required** — Selector string: `all`, `pasal 27`, `pasal 27-30`, comma-separated ranges, `bab III`, `menimbang`, `mengingat`, `penjelasan umum`, `penjelasan pasal 5`, `lampiran`. |
+| `max_chars` | integer | Maximum aggregate characters. Default `30000`; server clamp `1000`–`100000`. |
 | `cursor` | string | Opaque cursor from a prior truncated response. |
-| `versi` | string | `asli` (default) = the indexed original text; `terkini` = unofficial consolidation, only when `law.consolidation.available`. Any other value returns `invalid_versi`; `terkini` without a published version returns `consolidation_unavailable`. |
+| `versi` | enum | `asli` (default) = the indexed original text; `terkini` = unofficial consolidation, only when `law.consolidation.available`. Any other value returns `invalid_versi`; `terkini` without a published version returns `consolidation_unavailable`. |
 
 Outputs: `law.consolidation` `{available, version_no, as_of_date, through, unmodeled[], pending_total, url, note}` (also on `get_law_context`); `law.amendment_notice` on `asli` reads of an amended law (quote it); per-section `provenance` on `terkini` reads.
 
@@ -120,13 +121,13 @@ responses using the returned cursor and the same law/selector.
 
 ## `search_court_decisions`
 
-WHEN the user asks about Mahkamah Konstitusi decisions, search PUU/judicial review, SKLN, PHPU, or PHPKADA decisions. Use reviewed_law with any citation/law_id accepted by resolve_law.
+Search Indonesian Constitutional Court (Mahkamah Konstitusi) decisions and return case metadata, verdict labels (`amar`), reviewed laws, and official `mkri.id` links. Filter by `reviewed_law` (any citation/`law_id` accepted by `resolve_law`), case lane, outcome, year, dissent, or justice.
 
 | Parameter | Type | Notes |
 |---|---|---|
-| `query` | string | Optional topic/classification keyword, e.g. 'pemilu' or 'kebebasan berserikat'. |
-| `reviewed_law` | string | Law being reviewed, e.g. 'UU 13 tahun 2003', 'UU PDP', or a law_id. |
-| `lane` | string | Case lane: puu, skln, phpu, phpkada. |
+| `query` | string | Optional topic/classification keyword, e.g. `'pemilu'` or `'kebebasan berserikat'`. |
+| `reviewed_law` | string | Law being reviewed, e.g. `'UU 13 tahun 2003'`, `'UU PDP'`, or a `law_id`. |
+| `lane` | enum | Case lane: `puu`, `skln`, `phpu`, or `phpkada`. |
 | `amar` | string | Decision outcome filter, e.g. dikabulkan_sebagian, ditolak, inkonstitusional_bersyarat. |
 | `year` | integer | Decision year. |
 | `jenis_pengujian` | string | Review type, e.g. materiil or formil. |
@@ -142,11 +143,11 @@ Judicial-review decisions touching the Manpower Law.
 
 ## `report_issue`
 
-WHEN the user finds a real Pasal.id data problem, submit structured feedback. Use search_failure only when a query should have found a known expected law.
+Submit a structured Pasal.id corpus or parser issue report and return confirmation status with tracking details. Use only when a user finds a real Pasal.id data problem; use `search_failure` only when a query should have found a known expected law.
 
 | Parameter | Type | Notes |
 |---|---|---|
-| `report_type` | string | **required** — Issue type. |
+| `report_type` | enum | **required** — Issue category: `ocr_correction`, `missing_regulation`, `missing_pasal`, `incorrect_content`, `broken_link`, `outdated_content`, `search_failure`, or `other`. |
 | `title` | string | Optional short Indonesian title; auto-derived when omitted. |
 | `description` | string | Context; for search_failure this is the failed query. |
 | `expected_citation` | string | Expected law citation for search_failure, e.g. 'UU No. 27 Tahun 2022'. |

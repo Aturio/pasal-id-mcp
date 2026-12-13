@@ -7,7 +7,7 @@ This repository contains the public manifest, schema snapshot, and connection gu
 | | |
 |---|---|
 | Endpoint | `https://mcp.pasal.id/mcp` |
-| Transport | Streamable HTTP |
+| Transport | Streamable HTTP (MCP `2025-11-25` stateful & `2026-07-28` stateless) |
 | Authentication | Free Pasal.id account with browser OAuth; personal access token for automation |
 | Website and setup | [pasal.id](https://pasal.id) · [Hubungkan AI](https://pasal.id/hubungkan) |
 | Live schema | [Public server card](https://mcp.pasal.id/.well-known/mcp/server-card.json) |
@@ -21,7 +21,7 @@ This repository contains the public manifest, schema snapshot, and connection gu
 claude mcp add --transport http pasal-id https://mcp.pasal.id/mcp
 ```
 
-Complete the browser login when prompted. In Claude Desktop or Claude on the web, add the same URL through **Settings → Connectors → Add custom connector**, then connect your Pasal.id account.
+Complete the browser login when prompted. In Claude Desktop or Claude on the web, add the same URL through **Customize → Connectors → Add custom connector** (not `claude_desktop_config.json`), then connect your Pasal.id account. On Claude Desktop, fully quit (`Cmd+Q` on macOS / Quit from tray on Windows) and reopen if tools do not appear.
 
 ### Codex CLI and app
 
@@ -29,6 +29,8 @@ Complete the browser login when prompted. In Claude Desktop or Claude on the web
 codex mcp add pasal-id --url https://mcp.pasal.id/mcp
 codex mcp login pasal-id
 ```
+
+If Codex CLI sign-in fails with dynamic registration, run `codex mcp login pasal-id --oauth-client-registration dcr`.
 
 ### Cursor
 
@@ -44,7 +46,7 @@ Add this to `.cursor/mcp.json` or `~/.cursor/mcp.json`, then complete OAuth:
 }
 ```
 
-For VS Code, Windsurf, ChatGPT, and personal-token examples, use the [client-specific guide](docs/clients.md). Their configuration formats differ.
+For VS Code, Gemini CLI, Devin Local, Windsurf, Cline, ChatGPT, and personal-token examples, use the [client-specific guide](docs/clients.md). Their configuration formats differ.
 
 ## ChatGPT and Codex plugin
 
