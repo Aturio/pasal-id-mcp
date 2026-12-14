@@ -1,0 +1,11 @@
+{
+  "name": "pasal-id",
+  "version": "2.1.0",
+  "description": "Grounded Indonesian legislation (200,000+ statutes, 4.2M+ articles) and Constitutional Court (MK) decision research via Pasal.id MCP.",
+  "author": {
+    "name": "Aturio / Pasal.id",
+    "url": "https://pasal.id"
+  },
+  "homepage": "https://pasal.id/hubungkan",
+  "repository": "https://github.com/Aturio/pasal-id-mcp"
+}

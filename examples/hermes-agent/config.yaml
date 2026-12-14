@@ -1,0 +1,11 @@
+# Pasal.id MCP for Hermes Agent (NousResearch/hermes-agent)
+#
+# Quick CLI alternative:
+#   hermes mcp add pasal-id --url https://mcp.pasal.id/mcp --auth oauth
+# Then inside an active session run: /reload-mcp
+#
+# Or add this block to ~/.hermes/config.yaml:
+mcp_servers:
+  pasal-id:
+    url: "https://mcp.pasal.id/mcp"
+    auth: "oauth"

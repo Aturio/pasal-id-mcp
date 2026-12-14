@@ -1,0 +1,86 @@
+{
+  "name": "Pasal.id \u2014 Indonesian Law AI Assistant (MCP Client Tool)",
+  "nodes": [
+    {
+      "parameters": {
+        "options": {}
+      },
+      "id": "chat-trigger",
+      "name": "When chat message received",
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        240,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "options": {
+          "systemMessage": "Anda adalah asisten riset hukum Indonesia berbasis Pasal.id MCP. Selalu gunakan tool resolve_law, search_legal, get_law_context, read_law, dan search_court_decisions sebelum mengutip nomor Pasal atau status UU. Sertakan tautan sumber resmi dan jelaskan batas cakupan; ini bahan riset, bukan nasihat hukum profesional."
+        }
+      },
+      "id": "ai-agent",
+      "name": "Indonesian Law Agent",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 1.8,
+      "position": [
+        520,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "sseEndpoint": "https://mcp.pasal.id/mcp",
+        "authentication": "bearerAuth",
+        "include": "selected",
+        "includeTools": [
+          "resolve_law",
+          "search_legal",
+          "get_law_context",
+          "read_law",
+          "search_court_decisions"
+        ]
+      },
+      "id": "pasal-mcp-tool",
+      "name": "Pasal.id MCP Client",
+      "type": "@n8n/n8n-nodes-langchain.mcpClientTool",
+      "typeVersion": 1,
+      "position": [
+        680,
+        520
+      ],
+      "notes": "Set Bearer Auth credential to your free PASAL_MCP_TOKEN from https://pasal.id/akun."
+    }
+  ],
+  "connections": {
+    "When chat message received": {
+      "main": [
+        [
+          {
+            "node": "Indonesian Law Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Pasal.id MCP Client": {
+      "ai_tool": [
+        [
+          {
+            "node": "Indonesian Law Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "meta": {
+    "templateCredsSetupCompleted": false
+  }
+}

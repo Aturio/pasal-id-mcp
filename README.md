@@ -4,6 +4,8 @@ Search Indonesian regulations, resolve legal citations, and read the articles yo
 
 This repository contains the public manifest, schema snapshot, and connection guides for the **hosted** Pasal.id MCP service. No local server installation or Docker build is needed.
 
+[![Install in Claude Directory](https://img.shields.io/badge/Claude-Official_Connector-D97757?style=flat-square)](https://claude.ai/directory/pasal-id)
+[![Install in ChatGPT](https://img.shields.io/badge/ChatGPT-Official_Plugin-10A37F?style=flat-square)](https://chatgpt.com/plugins/plugin_asdk_app_6ac09ba945e481918c4245256ea4022a)
 [![Install in VS Code](https://img.shields.io/badge/VS_Code-Install_Pasal.id_MCP-007ACC?style=flat-square&logo=visualstudiocode&logoColor=white)](https://vscode.dev/redirect/mcp/install?name=pasal-id&config=%7B%22name%22%3A%22pasal-id%22%2C%22type%22%3A%22http%22%2C%22url%22%3A%22https%3A%2F%2Fmcp.pasal.id%2Fmcp%22%7D)
 [![Install in Cursor](https://img.shields.io/badge/Cursor-Install_Pasal.id_MCP-111111?style=flat-square)](https://cursor.com/en/install-mcp?name=pasal-id&config=eyJ1cmwiOiJodHRwczovL21jcC5wYXNhbC5pZC9tY3AifQ%3D%3D)
 
@@ -11,10 +13,10 @@ This repository contains the public manifest, schema snapshot, and connection gu
 |---|---|
 | Endpoint | `https://mcp.pasal.id/mcp` |
 | Transport | Streamable HTTP (MCP `2025-11-25` stateful & `2026-07-28` stateless) |
-| Authentication | Free Pasal.id account with browser OAuth; personal access token for automation |
-| Website and setup | [pasal.id](https://pasal.id) · [Hubungkan AI](https://pasal.id/hubungkan) |
+| Authentication | Free Pasal.id account with browser OAuth 2.1 (DCR + PKCE `S256`); personal access token for automation |
+| Website and setup | [pasal.id](https://pasal.id) · [Hubungkan AI](https://pasal.id/hubungkan) · [Cline / Agent `llms-install.md`](llms-install.md) |
 | Live schema | [Public server card](https://mcp.pasal.id/.well-known/mcp/server-card.json) |
-| Directory | [Glama connector](https://glama.ai/mcp/connectors/io.github.Aturio/pasal-id-mcp) |
+| Directories | [Claude Directory](https://claude.ai/directory/pasal-id) · [ChatGPT Plugins](https://chatgpt.com/plugins/plugin_asdk_app_6ac09ba945e481918c4245256ea4022a) · [Glama](https://glama.ai/mcp/connectors/io.github.Aturio/pasal-id-mcp) · [MCP.so](https://mcp.so/servers/pasal-id-mcp) |
 
 ## Connect
 
@@ -64,7 +66,31 @@ Add this to `.cursor/mcp.json` or `~/.cursor/mcp.json`, then complete OAuth:
 }
 ```
 
-For VS Code, Gemini CLI, Devin Local, Windsurf, Cline, ChatGPT, and personal-token examples, use the [client-specific guide](docs/clients.md). Their configuration formats differ.
+### Hermes Agent (`NousResearch/hermes-agent`)
+
+```bash
+hermes mcp add pasal-id --url https://mcp.pasal.id/mcp --auth oauth
+```
+
+Or add the YAML snippet in [`examples/hermes-agent/config.yaml`](examples/hermes-agent/config.yaml) to `~/.hermes/config.yaml` and run `/reload-mcp`.
+
+### OpenCode
+
+```bash
+opencode mcp add pasal-id --url https://mcp.pasal.id/mcp --global
+```
+
+Or copy [`examples/opencode/opencode.json`](examples/opencode/opencode.json) into `~/.config/opencode/opencode.json`.
+
+### Google Antigravity
+
+Install the bundled plugin (`plugins/antigravity/` — includes `mcp_config.json`, `rules/AGENTS.md`, and all 4 Indonesian legal research skills) via **Customizations → Plugins → Install from local directory**, or add `"pasal-id": { "url": "https://mcp.pasal.id/mcp" }` to `~/.gemini/config/mcp_config.json`.
+
+### Workflows & Agent SDKs (n8n, OpenAI Agents SDK, Anthropic SDK, LangChain, Dify, Mistral, Perplexity)
+
+See [`examples/`](examples/README.md) for importable **n8n** MCP Client Tool JSON templates (`indonesian-law-assistant.json`, `uu-pdp-contract-checker.json`), Python SDK starters, and custom connector setup guides for **Perplexity**, **Mistral Le Chat**, and **Dify**.
+
+For VS Code, Gemini CLI, Devin Local, Windsurf, Cline, ChatGPT, and personal-token examples, use the [client-specific guide](docs/clients.md) or [llms-install.md](llms-install.md). Their configuration formats differ.
 
 ## ChatGPT and Codex plugin
 

@@ -1,0 +1,14 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "mcp": {
+    "servers": {
+      "pasal-id": {
+        "type": "remote",
+        "url": "https://mcp.pasal.id/mcp",
+        "headers": {
+          "Authorization": "Bearer {env:PASAL_MCP_TOKEN}"
+        }
+      }
+    }
+  }
+}

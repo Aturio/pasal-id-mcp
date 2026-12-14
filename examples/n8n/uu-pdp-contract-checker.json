@@ -1,0 +1,113 @@
+{
+  "name": "Pasal.id \u2014 Contract & Policy Checker (UU PDP + Ketenagakerjaan)",
+  "nodes": [
+    {
+      "parameters": {
+        "formTitle": "Cek Kepatuhan Klausul (Pasal.id MCP)",
+        "formDescription": "Tempel klausul kebijakan privasi atau perjanjian kerja untuk diperiksa terhadap UU PDP / UU Ketenagakerjaan melalui Pasal.id MCP.",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Bidang Hukum",
+              "fieldType": "dropdown",
+              "fieldOptions": {
+                "values": [
+                  {
+                    "option": "Pelindungan Data Pribadi (UU 27/2022)"
+                  },
+                  {
+                    "option": "Ketenagakerjaan (UU 13/2003 & UU Cipta Kerja)"
+                  },
+                  {
+                    "option": "ITE & Transaksi Elektronik (UU ITE)"
+                  }
+                ]
+              },
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Teks Klausul / Kebijakan",
+              "fieldType": "textarea",
+              "requiredField": true
+            }
+          ]
+        }
+      },
+      "id": "form-trigger",
+      "name": "Clause Input Form",
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.2,
+      "position": [
+        240,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Periksa klausul berikut terhadap {{ $json['Bidang Hukum'] }}:\n\n{{ $json['Teks Klausul / Kebijakan'] }}\n\nLangkah wajib:\n1. Gunakan resolve_law dan get_law_context untuk memastikan status berlaku & perubahan terbaru.\n2. Baca teks pasal relevan memakai read_law (jangan mengutip dari ingatan).\n3. Sajikan daftar pasal terkait, potensi kesenjangan/risiko, kutipan resmi, dan tautan Pasal.id."
+      },
+      "id": "compliance-agent",
+      "name": "Compliance Review Agent",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 1.8,
+      "position": [
+        520,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "sseEndpoint": "https://mcp.pasal.id/mcp",
+        "authentication": "bearerAuth",
+        "include": "selected",
+        "includeTools": [
+          "resolve_law",
+          "search_legal",
+          "get_law_context",
+          "read_law",
+          "search_court_decisions"
+        ]
+      },
+      "id": "pasal-mcp-tool",
+      "name": "Pasal.id MCP Client",
+      "type": "@n8n/n8n-nodes-langchain.mcpClientTool",
+      "typeVersion": 1,
+      "position": [
+        680,
+        520
+      ],
+      "notes": "Set Bearer Auth credential to your free PASAL_MCP_TOKEN from https://pasal.id/akun."
+    }
+  ],
+  "connections": {
+    "Clause Input Form": {
+      "main": [
+        [
+          {
+            "node": "Compliance Review Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Pasal.id MCP Client": {
+      "ai_tool": [
+        [
+          {
+            "node": "Compliance Review Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "meta": {
+    "templateCredsSetupCompleted": false
+  }
+}
