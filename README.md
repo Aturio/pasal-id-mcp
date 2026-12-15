@@ -94,16 +94,19 @@ For VS Code, Gemini CLI, Devin Local, Windsurf, Cline, ChatGPT, and personal-tok
 
 ## ChatGPT and Codex plugin
 
-The [Pasal.id - Hukum Indonesia plugin package](plugins/pasal-id/README.md) adds four focused workflows: verify a law citation, research legislation, check recorded status and amendments, and discover MK decisions. Its distinct MCP connection name, `pasal-id-plugin`, connects through browser OAuth to `https://mcp.pasal.id/mcp/openai` and exposes the six research and feedback tools. This lets existing users keep their standalone `pasal-id` connection while the plugin uses its intended endpoint. Verify the installed plugin's actual connection binding; restricted logging applies to `/mcp/openai`, while standalone `/mcp` traffic follows its separate diagnostic policy. The source package is available here; downloadable ZIP versions are published through [GitHub Releases](https://github.com/Aturio/pasal-id-mcp/releases) after their hosted runtime is verified. A source package or personal installation does not establish OpenAI directory approval.
+The **Pasal.id - Hukum Indonesia** plugin adds four focused workflows: verify a law citation, research legislation, check recorded status and amendments, and discover MK decisions. Its distinct MCP connection name, `pasal-id-plugin`, connects through browser OAuth to `https://mcp.pasal.id/mcp/openai` and exposes the six research and feedback tools. This lets existing users keep their standalone `pasal-id` connection while the plugin uses its intended endpoint. Verify the installed plugin's actual connection binding; restricted logging applies to `/mcp/openai`, while standalone `/mcp` traffic follows its separate diagnostic policy.
 
-For Codex CLI, register this marketplace and install the plugin:
+- **ChatGPT (recommended first path — official directory v0.1.5):** Install **Pasal.id - Hukum Indonesia** from the live [ChatGPT Plugin Directory](https://chatgpt.com/plugins/plugin_asdk_app_6ac09ba945e481918c4245256ea4022a) and complete browser OAuth sign-in with your Pasal.id account. Availability depends on your ChatGPT account plan and workspace policy. Entering only an MCP endpoint in Developer mode does not install the four workflows.
+- **Optional GitHub / Codex marketplace & beta ZIP (v0.1.7, separate from directory v0.1.5):** For Codex CLI/App or workspaces testing the newer `v0.1.7` beta package, register this repository marketplace or download the [v0.1.7 plugin ZIP](https://github.com/Aturio/pasal-id-mcp/releases/tag/pasal-id-plugin-v0.1.7) from [GitHub Releases](https://github.com/Aturio/pasal-id-mcp/releases).
+
+For Codex CLI, register this marketplace and install the `v0.1.7` plugin:
 
 ```bash
 codex plugin marketplace add Aturio/pasal-id-mcp --ref main
 codex plugin add pasal-id@pasal-id-plugins
 ```
 
-These commands require the marketplace files to be published on `main`. Follow the [installation guide](docs/plugin-install.md) for browser OAuth, desktop setup, updates and connection checks. In ChatGPT, use **Plugins → Add → Upload plugin archive**, then **New Plugin → click to upload** to select a built or released ZIP. Entering only an MCP endpoint does not import the four workflows. See the [package guide](plugins/pasal-id/README.md) for building and evaluation.
+These commands require the marketplace files to be published on `main`. Follow the [installation guide](docs/plugin-install.md) for the official ChatGPT directory flow, browser OAuth, Codex desktop setup, optional `v0.1.7` ZIP archive import, updates, and connection checks. See the [package guide](plugins/pasal-id/README.md) for building and evaluation.
 
 ## Available tools
 
