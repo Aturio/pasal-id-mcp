@@ -7,7 +7,7 @@
 - Authenticated MCP `tools/list` is authoritative for the executable tool contract. Verify that it agrees with the public card after a runtime change.
 - [Hubungkan AI](https://pasal.id/hubungkan) and [methodology](https://pasal.id/metodologi) describe the user-facing setup and data claims.
 
-The current surface has six research/feedback tools plus `ping`. Legacy tool names should not be promoted as the discovery interface. The listed court search supports MK only.
+The current surface has six research/feedback tools (`ping` is hidden from discovery; health probes use `GET /healthz`). Legacy tool names are retired (`tool_retired`) and must not be promoted. The listed court search supports MK only.
 
 ## Publish a metadata update
 
@@ -35,7 +35,7 @@ The directory's **Admin → Test Profile** supplies credentials for health check
 1. Inspect the saved profile and its failure before changing credentials.
 2. Reauthorize the existing OAuth connection, or replace its dedicated read-only health-check token if that is its configured authentication method. Preserve the intended account and scope.
 3. Clear or replace the failed saved authorization in Glama so it cannot keep retrying a revoked or missing refresh token. Making a second working profile does not prove the first retry loop stopped.
-4. Run an inspection. Verify healthy status and all seven current tools, including their argument schemas.
+4. Run an inspection. Verify healthy status and all six current tools, including their argument schemas.
 5. Check the authentication logs over several subsequent scheduled checks. A green listing is not sufficient evidence that the invalid-refresh loop ended.
 
 Keep authentication required. Do not expose a service-role credential, create feedback reports as probes, or hide provider errors to make a directory appear healthy.

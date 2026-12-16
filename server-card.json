@@ -13,9 +13,9 @@
         ]
       }
     ],
-    "description": "Akses MCP terautentikasi ke peraturan perundang-undangan Indonesia dengan data terstruktur, sitasi yang dapat diperiksa, dan tautan sumber resmi. Cari 100.000+ peraturan, ambil teks Pasal yang tepat, dan verifikasi status perubahan atau pencabutan sebelum mengutip."
+    "description": "Akses MCP terautentikasi ke peraturan perundang-undangan Indonesia dengan data terstruktur, sitasi yang dapat diperiksa, dan tautan sumber resmi. Cari 200.000+ peraturan, ambil teks Pasal yang tepat, dan verifikasi status perubahan atau pencabutan sebelum mengutip."
   },
-  "instructions": "Cari, baca, dan analisis peraturan perundang-undangan Indonesia. Pasal.id membantu jawaban AI tetap membumi pada teks Pasal, status peraturan, dan sumber yang dapat diperiksa. Cakupan mencakup ketenagakerjaan, perkawinan, pidana, antikorupsi, perseroan, konsumen, data pribadi, dan bidang lain yang tersedia di korpus Pasal.id.\n\nHIERARKI PERATURAN (otoritas tertinggi ke terendah):\nUUD/UUDS (Undang-Undang Dasar) -> TAP_MPR (Ketetapan MPR) -> UU/PERPPU/UUDRT (Undang-Undang) -> PP (Peraturan Pemerintah) -> PERPRES/KEPPRES/INPRES/PENPRES (Presiden) -> PERMEN/PERMENKUMHAM/PERMENKUM (Menteri) -> PERBAN (Lembaga) -> PERDA/PERDA_PROV/PERDA_KAB (Daerah) -> KEPMEN (Keputusan Menteri) -> SE (Surat Edaran; belum tersedia di korpus)\n\nROUTING TOOL V2:\n- Jika peraturan sudah bernama atau tersirat: `resolve_law -> get_law_context -> read_law`.\n- Jika peraturan belum diketahui: gunakan `search_legal`, pilih `law_id`, lalu lanjutkan ke `get_law_context` atau `read_law`.\n- Gunakan `get_law_context(detail='summary')` untuk status dan ringkasan; `detail='outline'` untuk selector; `detail='relationships'` untuk perubahan/MK.\n- Gunakan `read_law` dengan selector sederhana seperti `pasal 27`, `pasal 27-30`, `pasal 13-16, pasal 40-41` (multi-range), `bab III`, `menimbang`, `lampiran`, atau `all`.\n- Untuk celah teks hasil parsing, gunakan arsip PDF melalui `read_law`: `source find Pasal 65` mencari heading dan mengembalikan teks halaman; `source pages 29` membaca halaman fisik tambahan bila diperlukan (maksimal 5 halaman). Hint halaman pada node belum terverifikasi; gunakan hasil pencarian PDF untuk lokasi sebenarnya.\n- Teks MCP yang cukup untuk permintaan biasa tidak memerlukan pencarian web otomatis. Gunakan sumber eksternal untuk celah bukti tertentu, pemeriksaan kemutakhiran yang belum didukung, atau perbandingan sumber yang diminta pengguna.\n- Gunakan `search_court_decisions` hanya untuk putusan Mahkamah Konstitusi; `reviewed_law` menerima citation/law_id yang sama dengan `resolve_law`.\n- Blok `source` (resolve_law, get_law_context, read_law, search_court_decisions) memuat tautan resmi, PDF, updated_at, dan verified. Jika mengutip teks dengan source.verified=false, sebutkan bahwa teks itu belum terverifikasi terhadap sumber resmi.\n- Gunakan `report_issue` hanya untuk masalah data nyata; report_type `search_failure` bisa menambahkan kasus regresi pencarian jika expected law jelas.\n\nANTI-PATTERN:\n- Jangan memakai boolean operator seperti AND/OR/NOT dalam query; tulis istilah hukum Bahasa Indonesia biasa.\n- Jangan parse ulang display string jika respons sebelumnya sudah memberi `law_id`; teruskan `law_id` apa adanya.\n- Jangan membaca seluruh peraturan jika yang dibutuhkan hanya Pasal/BAB tertentu; mulai dari outline dan selector.\n- Jangan melaporkan setiap hasil kosong sebagai bug; longgarkan filter atau coba sinonim dulu.\n\nJALUR PEMULIHAN DATA:\n- Jangan mengirim laporan otomatis untuk setiap pencarian kosong. Coba variasi kata kunci lebih dulu.\n- Gunakan `report_issue` hanya jika pengguna memang menemukan masalah data: OCR salah, peraturan tidak ada, Pasal hilang, tautan rusak, konten tampak usang, atau pencarian gagal menemukan peraturan yang jelas ada.\n- Untuk koreksi OCR, kirim `node_id`, `current_content`, dan `suggested_content` dari hasil pembacaan yang relevan.\n\nFORMAT SITASI: Selalu kutip sebagai 'Pasal X UU No. Y Tahun Z'\nContoh: 'Pasal 81 UU No. 13 Tahun 2003 tentang Ketenagakerjaan'\n\nTIPS PENCARIAN:\n- Gunakan Bahasa Indonesia untuk hasil terbaik, misalnya 'upah minimum' bukan 'minimum wage'\n- Gunakan istilah hukum yang spesifik, misalnya 'pemutusan hubungan kerja' bukan 'dipecat dari pekerjaan'\n- Prefer `law_id` dari respons sebelumnya untuk semua panggilan lanjutan\n- Setiap hasil menyertakan URL pembaca Pasal.id. Pakai `url` pada hasil search_legal (atau law_url/pasal_url pada tool lain) jika pengguna perlu membuka sumber di Pasal.id\n- Basis data memiliki cakupan terbatas. Jika tidak ada hasil, itu tidak berarti peraturannya tidak ada",
+  "instructions": "Pasal.id — Indonesian legal corpus (informasi hukum, bukan nasihat hukum; verifikasi ke sumber resmi). Hierarchy: UUD > TAP_MPR > UU/PERPPU > PP > PERPRES > PERMEN/PERBAN > PERDA/PERGUB/PERBUP.\nRules:\n- Known citation: call read_law or get_law_context directly (both accept citations or law_id); use resolve_law only when uncertain.\n- Unknown law: search_legal with 2-8 Indonesian legal terms (no AND/OR/NOT), then pass returned law_id.\n- Always cite as 'Pasal X UU No. Y Tahun Z'. Note if law.source.verified=false or law.amendment_notice/amended_by/revoked_by warns of changes.\n- For MK rulings, use search_court_decisions; for PDF page gaps, use read_law selector 'source find Pasal N' or 'source pages X-Y'.",
   "authentication": {
     "required": true,
     "schemes": [
@@ -26,126 +26,84 @@
   "tools": [
     {
       "name": "search_legal",
-      "description": "Search Indonesian legislation full text with validated filters and return ranked law/Pasal snippets, law_ids, reader URLs, and diagnostics. Use when the relevant law is unknown (prefer resolve_law -> get_law_context -> read_law when known). Use normal Bahasa Indonesia keywords without boolean operators; pass region= for local regulations (e.g. 'DKI Jakarta'). Budget: limit <= 20, ~30KB. On zero results, follow diagnostics.next_steps.",
+      "description": "Search Indonesian legislation full text with validated filters, returning ranked law/Pasal snippets. Use 2-8 Indonesian legal terms (no boolean AND/OR/NOT). Pass law or law_id to search inside one law.",
       "inputSchema": {
         "additionalProperties": false,
         "properties": {
           "query": {
-            "description": "Indonesian legal search terms or topic, as 2-8 key words (e.g. 'pesangon pekerja kontrak'), not a whole question: long questions can exceed the search time budget. Required.",
+            "description": "2-8 Indonesian legal keywords (e.g. 'pesangon pekerja kontrak').",
             "type": "string"
           },
           "law_id": {
+            "description": "Optional law_id for within-law search (disallows other filters).",
+            "type": "integer"
+          },
+          "law": {
             "anyOf": [
               {
                 "type": "integer"
               },
               {
-                "type": "null"
+                "type": "string"
               }
             ],
-            "default": null,
-            "description": "Optional canonical law_id for within-law search. When set, other filters are not applicable."
+            "description": "Optional law_id or citation for within-law search, e.g. 'UU 40/2007'."
           },
           "regulation_types": {
-            "anyOf": [
-              {
-                "items": {
-                  "type": "string"
-                },
-                "type": "array"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "default": null,
-            "description": "Optional list of regulation types, e.g. ['UU', 'PP'] or ['Peraturan Pemerintah']."
+            "description": "Regulation types, e.g. ['UU', 'PP'].",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
           },
           "year": {
-            "anyOf": [
-              {
-                "type": "integer"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "default": null,
-            "description": "Exact enactment year filter. If also given with year_from/year_to, year takes precedence."
+            "description": "Exact enactment year (overrides year_from/year_to).",
+            "type": "integer"
           },
           "year_from": {
-            "anyOf": [
-              {
-                "type": "integer"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "default": null,
-            "description": "Inclusive start year filter."
+            "description": "Inclusive start year.",
+            "type": "integer"
           },
           "year_to": {
-            "anyOf": [
-              {
-                "type": "integer"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "default": null,
-            "description": "Inclusive end year filter."
+            "description": "Inclusive end year.",
+            "type": "integer"
           },
           "status": {
-            "anyOf": [
-              {
-                "items": {
-                  "enum": [
-                    "berlaku",
-                    "diubah",
-                    "dicabut",
-                    "tidak_berlaku"
-                  ],
-                  "type": "string"
-                },
-                "type": "array"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "default": null,
-            "description": "Optional force-status filters: 'berlaku', 'diubah', 'dicabut', or 'tidak_berlaku'."
+            "description": "Force-status filter.",
+            "items": {
+              "enum": [
+                "berlaku",
+                "diubah",
+                "dicabut",
+                "tidak_berlaku"
+              ],
+              "type": "string"
+            },
+            "type": "array"
           },
           "issuing_body": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "default": null,
-            "description": "Optional issuing body filter, e.g. DPR, Presiden, OJK."
+            "description": "Issuing body filter, e.g. DPR, OJK.",
+            "type": "string"
           },
           "region": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "default": null,
-            "description": "Region/locality filter for LOCAL regulations (Perda/Pergub/Perbup/Perwali) — a province, city, or regency, e.g. 'DKI Jakarta', 'Jawa Barat', 'Kota Bekasi'. Pass this whenever the user names a place for a regional regulation."
+            "description": "Region for local rules (Perda/Pergub/Perbup), e.g. 'DKI Jakarta'.",
+            "type": "string"
           },
           "limit": {
             "default": 10,
-            "description": "Maximum results, clamped to 1-20.",
+            "description": "Max results (1-20).",
+            "maximum": 20,
+            "minimum": 1,
             "type": "integer"
+          },
+          "response_format": {
+            "default": "concise",
+            "description": "'concise' (default) or 'detailed'.",
+            "enum": [
+              "concise",
+              "detailed"
+            ],
+            "type": "string"
           }
         },
         "required": [
@@ -158,48 +116,54 @@
         "readOnlyHint": true,
         "destructiveHint": false,
         "idempotentHint": true,
-        "openWorldHint": true
+        "openWorldHint": false
       }
     },
     {
       "name": "resolve_law",
-      "description": "Resolve an Indonesian law citation, title, or shorthand to one canonical law_id and return law metadata, status, official source links, and candidates on ambiguity. Use before get_law_context or read_law when the law is named. Budget: <= ~2KB. law.source has the official link; if source.verified is false, state that quoted text is unverified.",
+      "description": "Resolve Indonesian law citation(s), title, shorthand, or pasal.id URL to canonical law_id(s), status, and source links. Supports single reference or batch references (max 10).",
       "inputSchema": {
         "additionalProperties": false,
         "properties": {
           "reference": {
-            "description": "Citation or title-like reference, e.g. 'UU 27 tahun 2022' or 'UU PDP'.",
+            "description": "Single citation, title, shorthand, or pasal.id URL, e.g. 'UU 27/2022'.",
             "type": "string"
           },
+          "references": {
+            "description": "Batch citations to resolve in one call (max 10).",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
           "region": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
+            "description": "Optional region hint, e.g. 'DKI Jakarta'.",
+            "type": "string"
+          },
+          "response_format": {
+            "default": "concise",
+            "description": "'concise' (default) or 'detailed'.",
+            "enum": [
+              "concise",
+              "detailed"
             ],
-            "default": null,
-            "description": "Optional region hint for regional regulations, e.g. 'DKI Jakarta'."
+            "type": "string"
           }
         },
-        "required": [
-          "reference"
-        ],
-        "type": "object"
+        "type": "object",
+        "required": []
       },
       "title": "Resolve Law",
       "annotations": {
         "readOnlyHint": true,
         "destructiveHint": false,
         "idempotentHint": true,
-        "openWorldHint": true
+        "openWorldHint": false
       }
     },
     {
       "name": "get_law_context",
-      "description": "Get compact context for a known Indonesian law and return force status, structure outline, recorded amendment/MK relationships, and law.consolidation availability. Call before read_law to verify current force and pick selectors. Budget: summary <= ~3KB, outline <= 15KB, relationship groups capped at 20 each. law.source has official links; if source.verified is false, state that quoted text is unverified.",
+      "description": "Get status, structure outline, or amendment/MK relationships for a known Indonesian law. Use detail='summary' (force status + top 25 BABs), 'outline' (BAB/Bagian map for read_law), or 'relationships' (amendments + granted MK reviews first; set include_dismissed=true for dismissed MK cases).",
       "inputSchema": {
         "additionalProperties": false,
         "properties": {
@@ -212,15 +176,29 @@
                 "type": "string"
               }
             ],
-            "description": "Canonical law_id or citation string accepted by resolve_law, e.g. 16 or 'UU 27 tahun 2022'."
+            "description": "law_id or citation, e.g. 16 or 'UU 27/2022'."
           },
           "detail": {
             "default": "summary",
-            "description": "Context detail level: 'summary' (compact status), 'outline' (structure for read_law selectors), or 'relationships' (amendments and MK reviews).",
+            "description": "'summary', 'outline', or 'relationships'.",
             "enum": [
               "summary",
               "outline",
               "relationships"
+            ],
+            "type": "string"
+          },
+          "include_dismissed": {
+            "default": false,
+            "description": "Include dismissed/rejected MK rulings in detail='relationships' (default false).",
+            "type": "boolean"
+          },
+          "response_format": {
+            "default": "concise",
+            "description": "'concise' (default) or 'detailed'.",
+            "enum": [
+              "concise",
+              "detailed"
             ],
             "type": "string"
           }
@@ -235,12 +213,12 @@
         "readOnlyHint": true,
         "destructiveHint": false,
         "idempotentHint": true,
-        "openWorldHint": true
+        "openWorldHint": false
       }
     },
     {
       "name": "read_law",
-      "description": "Read full text of a known Indonesian law by selector, returning matching Pasal/BAB/Penjelasan sections, reader URLs, source metadata, and cursor pagination. Supports 'pasal 27', 'pasal 27-30', 'pasal 13-16, pasal 27-37, pasal 40-41', 'bab III', 'menimbang', 'lampiran', 'all', 'source find Pasal 65' (archived PDF heading scan, <=100 pages), and 'source pages 29' (<=5 PDF pages). Invalid selectors return typed invalid_selector errors with recovery guidance. Pass versi='terkini' only when law.consolidation.available is true; quote law.amendment_notice when reading original amended text. Budget: max_chars default 30000, hard cap 100000. Stored node page hints are unverified; if source.verified is false, state that quoted text is unverified.",
+      "description": "Read verbatim text of a known Indonesian law or MK decision by selector (<=26 KB JSON, short cursor pagination). Selectors: 'pasal 27', 'pasal 27-30', 'bab III', 'bab V-VII', 'pasal 2 > pasal 8', 'menimbang', 'penjelasan umum', 'penjelasan pasal 5', 'lampiran [I]', 'all', composite comma lists ('pasal 74, penjelasan pasal 74'), MK ('amar', 'pertimbangan'), PDF ('source find Pasal 65 [pages X-Y]', 'source search <term>', 'source pages 1-15').",
       "inputSchema": {
         "additionalProperties": false,
         "properties": {
@@ -253,35 +231,51 @@
                 "type": "string"
               }
             ],
-            "description": "Canonical law_id or citation string accepted by resolve_law."
+            "description": "law_id, citation, or MK perkara number, e.g. 16, 'UU 27/2022', or '82/PUU-XI/2013'."
           },
           "selector": {
-            "description": "Selector string: all, pasal 27, pasal 27-30, pasal 13-16, pasal 27-37, pasal 40-41 (multi-range), bab III, menimbang, mengingat, penjelasan umum, penjelasan pasal 5, lampiran; source find Pasal 65, source find penjelasan Pasal 65, source pages 29 (1-based physical PDF pages, at most 5).",
+            "description": "Selector: pasal 27, pasal 27-30, bab III, bab V-VII, pasal 2 > pasal 8, menimbang, penjelasan pasal 5, lampiran I, amar, pertimbangan, all, or composite comma list.",
             "type": "string"
           },
           "max_chars": {
             "default": 30000,
-            "description": "Maximum aggregate characters. Default 30000, minimum 1000, hard cap 100000.",
+            "description": "Max chars (default 30000, min 1000, cap 100000; serialized JSON capped at 26 KB).",
             "type": "integer"
           },
           "cursor": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "default": null,
-            "description": "Cursor from a prior truncated response."
+            "description": "Short cursor from a prior truncated response.",
+            "type": "string"
           },
           "versi": {
             "default": "asli",
-            "description": "Edition to read: 'asli' (default) for the indexed original text, or 'terkini' for the unofficial consolidated text when law.consolidation.available is true.",
+            "description": "'asli' (default) or 'terkini' (when law.consolidation.available is true).",
             "enum": [
               "asli",
               "terkini"
+            ],
+            "type": "string"
+          },
+          "include_penjelasan": {
+            "default": false,
+            "description": "Also return matching penjelasan_pasal sections for requested Pasals (default false).",
+            "type": "boolean"
+          },
+          "include_cross_refs": {
+            "default": false,
+            "description": "Include resolved pasal cross-references (default false).",
+            "type": "boolean"
+          },
+          "include_law_metadata": {
+            "default": true,
+            "description": "Include full law header block (default true; set false on repeat reads of same law).",
+            "type": "boolean"
+          },
+          "response_format": {
+            "default": "concise",
+            "description": "'concise' (default) or 'detailed'.",
+            "enum": [
+              "concise",
+              "detailed"
             ],
             "type": "string"
           }
@@ -297,121 +291,86 @@
         "readOnlyHint": true,
         "destructiveHint": false,
         "idempotentHint": true,
-        "openWorldHint": true
+        "openWorldHint": false
       }
     },
     {
       "name": "search_court_decisions",
-      "description": "Search Indonesian Constitutional Court (Mahkamah Konstitusi) decisions and return case metadata, verdict labels (amar), reviewed laws, and official mkri.id links. Filter by reviewed_law (any citation/law_id accepted by resolve_law), lane (puu/skln/phpu/phpkada), amar, year, jenis_pengujian, has_dissent, judge, or topic query (e.g. 'pemilu'). MK decisions only (not MA). If source.verified is false, state once that decision text is unverified.",
+      "description": "Search Indonesian Constitutional Court (MK) decisions by reviewed_law (citation or law_id), case number, topic, lane, amar, or year. MK only (not MA). Returns {results, total, reviewed_law?, notices?} with verdict_text and read_hint to read verbatim Amar/Pertimbangan via read_law.",
       "inputSchema": {
         "additionalProperties": false,
         "properties": {
           "query": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "default": null,
-            "description": "Optional topic or classification keyword, e.g. 'pemilu' or 'kebebasan berserikat'."
+            "description": "Topic keyword or perkara number, e.g. 'pemilu' or '168/PUU-XXI/2023'.",
+            "type": "string"
           },
           "reviewed_law": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "default": null,
-            "description": "Law under judicial review, e.g. 'UU No. 13 Tahun 2003', 'UU PDP', or a canonical law_id."
-          },
-          "lane": {
-            "anyOf": [
-              {
-                "enum": [
-                  "puu",
-                  "skln",
-                  "phpu",
-                  "phpkada"
-                ],
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "default": null,
-            "description": "Case lane: 'puu', 'skln', 'phpu', or 'phpkada'."
-          },
-          "amar": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "default": null,
-            "description": "Verdict outcome filter, e.g. 'dikabulkan_sebagian', 'ditolak', 'inkonstitusional_bersyarat', or '__ketetapan__' for procedural orders without an amar."
-          },
-          "year": {
             "anyOf": [
               {
                 "type": "integer"
               },
               {
-                "type": "null"
+                "type": "string"
               }
             ],
-            "default": null,
-            "description": "Decision enactment year."
+            "description": "Reviewed law_id or citation, e.g. 16, 'UU 13/2003', or 'UU PDP'."
+          },
+          "lane": {
+            "description": "MK lane.",
+            "enum": [
+              "puu",
+              "skln",
+              "phpu",
+              "phpkada"
+            ],
+            "type": "string"
+          },
+          "amar": {
+            "description": "Verdict filter.",
+            "enum": [
+              "dikabulkan_seluruh",
+              "dikabulkan_sebagian",
+              "ditolak",
+              "tidak_diterima",
+              "konstitusional_bersyarat",
+              "inkonstitusional_bersyarat",
+              "__ketetapan__"
+            ],
+            "type": "string"
+          },
+          "year": {
+            "description": "Registration or decision year (matches either).",
+            "type": "integer"
           },
           "jenis_pengujian": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
+            "description": "Judicial review kind.",
+            "enum": [
+              "materiil",
+              "formil"
             ],
-            "default": null,
-            "description": "Review type filter, e.g. 'materiil' or 'formil'."
+            "type": "string"
           },
           "has_dissent": {
-            "anyOf": [
-              {
-                "type": "boolean"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "default": null,
-            "description": "True to return only decisions with a dissenting opinion; False for decisions without dissent."
+            "description": "Filter by dissenting opinion presence.",
+            "type": "boolean"
           },
           "judge": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "default": null,
-            "description": "Constitutional justice name matched across presiding/panel/dissenting justices via curated roster aliases; names outside the roster return empty."
+            "description": "MK justice name (roster aliases).",
+            "type": "string"
           },
           "limit": {
             "default": 20,
-            "description": "Maximum results to return (default 20, server clamped to 1-50).",
+            "description": "Max results (1-50, default 20).",
             "type": "integer"
+          },
+          "response_format": {
+            "default": "concise",
+            "description": "'concise' (default) or 'detailed'.",
+            "enum": [
+              "concise",
+              "detailed"
+            ],
+            "type": "string"
           }
         },
         "type": "object",
@@ -422,17 +381,17 @@
         "readOnlyHint": true,
         "destructiveHint": false,
         "idempotentHint": true,
-        "openWorldHint": true
+        "openWorldHint": false
       }
     },
     {
       "name": "report_issue",
-      "description": "Submit a structured Pasal.id corpus or parser issue report and return confirmation status with tracking details. Use only when a user reports real data problems (garbled OCR, missing regulation/Pasal, incorrect text, broken link, outdated content, or search_failure for a known expected law); do not call on ordinary zero-result exploratory searches. Title auto-derives when omitted; provide a valid ID or citation, title, description, or official source URL.",
+      "description": "Report a real Pasal.id corpus or parser defect (garbled OCR, missing law/Pasal, wrong text, broken link, outdated status, or search_failure for a known expected law). Do not call on ordinary zero-result searches.",
       "inputSchema": {
         "additionalProperties": false,
         "properties": {
           "report_type": {
-            "description": "Issue category: 'ocr_correction', 'missing_regulation', 'missing_pasal', 'incorrect_content', 'broken_link', 'outdated_content', 'search_failure', or 'other'.",
+            "description": "Issue category.",
             "enum": [
               "ocr_correction",
               "missing_regulation",
@@ -445,165 +404,27 @@
             ],
             "type": "string"
           },
-          "title": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "default": null,
-            "description": "Optional short issue title; auto-derived from report_type and regulation/Pasal citation when omitted."
-          },
           "description": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "default": null,
-            "description": "Additional context explaining what the user expected and what was tried; for search_failure, include the failed query."
+            "description": "What is wrong or expected (max 2000 chars); include failed query for search_failure.",
+            "type": "string"
           },
           "law_id": {
-            "anyOf": [
-              {
-                "maximum": 2147483647,
-                "minimum": 1,
-                "type": "integer"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "default": null,
-            "description": "Positive integer law_id (1-2147483647) from Pasal.id results. Omit for missing regulations and supply citation, title, description, or reference_url."
+            "description": "law_id from Pasal.id if known.",
+            "maximum": 2147483647,
+            "minimum": 1,
+            "type": "integer"
           },
-          "law_type": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "default": null,
-            "description": "Regulation type code if known, e.g. 'UU' or 'PP'."
+          "citation": {
+            "description": "Law citation (e.g. 'UU 27/2022') or official source URL (https://...).",
+            "type": "string"
           },
-          "law_number": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "default": null,
-            "description": "Regulation number if known, e.g. '27'."
+          "pasal": {
+            "description": "Affected Pasal number if relevant, e.g. '65'.",
+            "type": "string"
           },
-          "year": {
-            "anyOf": [
-              {
-                "type": "integer"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "default": null,
-            "description": "Regulation enactment year if known."
-          },
-          "pasal_number": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "default": null,
-            "description": "Affected Pasal number if relevant, e.g. '65'."
-          },
-          "node_id": {
-            "anyOf": [
-              {
-                "maximum": 2147483647,
-                "minimum": 1,
-                "type": "integer"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "default": null,
-            "description": "Positive integer node_id (1-2147483647) of the affected section from read_law results for ocr_correction; never guess unreturned ayat IDs."
-          },
-          "current_content": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "default": null,
-            "description": "Exact content_text of the section matching node_id from read_law results. Required for ocr_correction."
-          },
-          "suggested_content": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "default": null,
-            "description": "Proposed corrected legal text. Required for ocr_correction."
-          },
-          "expected_citation": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "default": null,
-            "description": "Regulation citation or shorthand, e.g. 'UU No. 27 Tahun 2022' or 'AB'. Identifies missing_regulation without law_id, or the expected law for search_failure."
-          },
-          "reference_url": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "default": null,
-            "description": "Supporting official source URL, e.g. an official government PDF link."
-          },
-          "contact_email": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "default": null,
-            "description": "Optional contact email if the user wants follow-up."
+          "suggested_fix": {
+            "description": "Proposed corrected text (required for ocr_correction).",
+            "type": "string"
           }
         },
         "required": [
@@ -616,24 +437,7 @@
         "readOnlyHint": false,
         "destructiveHint": false,
         "idempotentHint": false,
-        "openWorldHint": true
-      }
-    },
-    {
-      "name": "ping",
-      "description": "Ping the authenticated Pasal.id MCP server to verify connectivity and return server status, total loaded regulation count, and corpus freshness metadata.",
-      "inputSchema": {
-        "additionalProperties": false,
-        "properties": {},
-        "type": "object",
-        "required": []
-      },
-      "title": "Ping",
-      "annotations": {
-        "readOnlyHint": true,
-        "destructiveHint": false,
-        "idempotentHint": true,
-        "openWorldHint": true
+        "openWorldHint": false
       }
     }
   ],
@@ -667,6 +471,59 @@
         {
           "name": "reference",
           "description": "Peraturan atau sitasi yang perlu diverifikasi.",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "cek_kepatuhan_uu_pdp",
+      "title": "Cek Kepatuhan UU PDP",
+      "description": "Tinjau klausul, kebijakan privasi, atau alur pemrosesan data pribadi terhadap UU No. 27 Tahun 2022 (UU PDP).",
+      "arguments": [
+        {
+          "name": "scenario",
+          "description": "Klausul kontrak, kebijakan privasi, atau skenario pemrosesan data pribadi yang ingin diperiksa.",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "audit_pasal_ketenagakerjaan",
+      "title": "Audit Isu Ketenagakerjaan (UU 13/2003, Cipta Kerja & MK)",
+      "description": "Telusuri aturan ketenagakerjaan (PKWT, PHK, upah, cuti, pesangon) lintas UU 13/2003, perubahan UU Cipta Kerja, PP turunan, dan Putusan MK.",
+      "arguments": [
+        {
+          "name": "issue",
+          "description": "Isu ketenagakerjaan atau klausul perjanjian kerja yang ingin diperiksa, misalnya PHK, PKWT, pesangon, atau upah.",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "bandingkan_perubahan_uu",
+      "title": "Bandingkan Perubahan Peraturan",
+      "description": "Lacak riwayat perubahan tercatat suatu peraturan dan bandingkan rumusan Pasal awal dengan peraturan perubahannya.",
+      "arguments": [
+        {
+          "name": "reference",
+          "description": "Nama atau nomor peraturan yang ingin dilacak perubahannya, misalnya UU ITE atau UU 13 Tahun 2003.",
+          "required": true
+        },
+        {
+          "name": "pasal",
+          "description": "Nomor Pasal atau bagian opsional yang ingin dibandingkan, misalnya Pasal 27 atau BAB IV.",
+          "required": false
+        }
+      ]
+    },
+    {
+      "name": "telusuri_putusan_mk",
+      "title": "Telusuri Putusan Mahkamah Konstitusi (MK)",
+      "description": "Temukan Putusan MK berdasarkan UU yang diuji, topik, jalur perkara (PUU/SKLN/PHPU/PHPKADA), atau amar beserta tautan resmi mkri.id.",
+      "arguments": [
+        {
+          "name": "topic_or_law",
+          "description": "Nama/nomor UU yang diuji atau topik perkara MK, misalnya UU Cipta Kerja, UU Pemilu, atau pengujian batas usia.",
           "required": true
         }
       ]

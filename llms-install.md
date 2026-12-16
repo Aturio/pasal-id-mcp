@@ -43,4 +43,4 @@ If the user's client does not support MCP OAuth 2.1, ask the user to create a fr
 
 ## Verification
 
-After connecting, call the `ping` tool (read-only liveness check) or `resolve_law(query="UU 27 Tahun 2022")` to verify authenticated access. Expected tool catalog: 7 tools (`resolve_law`, `search_legal`, `get_law_context`, `read_law`, `search_court_decisions`, `report_issue`, `ping`).
+After connecting, call `resolve_law(reference="UU 27 Tahun 2022")` to verify authenticated access. Expected tool catalog: 6 tools (`resolve_law`, `search_legal`, `get_law_context`, `read_law`, `search_court_decisions`, `report_issue`).

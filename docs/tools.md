@@ -1,17 +1,8 @@
 # Tool reference (live v2 interface)
 
-The live interface exposes six research/feedback tools plus `ping` (seven tools total).
-The public [server card](https://mcp.pasal.id/.well-known/mcp/server-card.json) and
-[checked-in snapshot](../server-card.json) document their input schemas. Authenticated
-MCP `tools/list` is authoritative for the executable contract. Snapshot refreshed
-on December 13, 2026; the runtime reports version `2.1.0` (FastMCP `4.2.9`, dual-era
-`2025-11-25` stateful + `2026-07-28` stateless).
+The live interface exposes **six research and feedback tools** (`ping` is hidden from discovery; health probes use `GET /healthz`). The public [server card](https://mcp.pasal.id/.well-known/mcp/server-card.json) and [checked-in snapshot](../server-card.json) document their input schemas. Authenticated MCP `tools/list` is authoritative for the executable contract. Snapshot refreshed on December 17, 2026; the runtime reports version `2.1.0` (dual-era `2025-11-25` stateful + `2026-07-28` stateless).
 
-Research tools return structured results and diagnostics; `ping` is a small
-liveness response. Data errors are typed (`error_code`, `message`, `recovery.suggestion`,
-`valid_values`); text-bearing tools declare budgets (`limit`, `max_chars`,
-cursors, truncation flags). Workflow: `resolve_law` -> `get_law_context` ->
-`read_law`; use `search_legal` when the relevant law is unknown.
+All tools return single-serialized JSON in `content[0].text` (`structuredContent` omitted, ≤ 26 KiB UTF-8 JSON wire cap) and set MCP `isError=true` on typed data errors (`error_code`, `message`, `recovery.suggestion`, `valid_values`). Workflow: `resolve_law` -> `get_law_context` -> `read_law`; use `search_legal` when the relevant law is unknown.
 
 ## `search_legal`
 
@@ -21,6 +12,7 @@ Search Indonesian legislation full text with validated filters and return ranked
 |---|---|---|
 | `query` | string | **required** — Indonesian legal keywords, topic, or citation fragment. |
 | `law_id` | integer | Optional canonical `law_id` for within-law search. |
+| `law` | integer \| string | Optional `law_id` or citation for within-law search, e.g. `'UU 40/2007'`. |
 | `regulation_types` | array of strings | Optional regulation type filters, e.g. `["UU", "PP"]`. |
 | `year` | integer | Exact enactment year filter. |
 | `year_from` | integer | Inclusive start year. |
@@ -29,6 +21,7 @@ Search Indonesian legislation full text with validated filters and return ranked
 | `issuing_body` | string | Optional issuing body or abbreviation, e.g. `DPR`, `Presiden`, or `OJK`. |
 | `region` | string | Issuing jurisdiction for local regulations, e.g. `DKI Jakarta` or `Kota Bekasi`. |
 | `limit` | integer | Maximum results. Default `10`; server clamp `1`–`20`. |
+| `response_format` | enum | `'concise'` (default) or `'detailed'`. |
 
 Granular search: governor regulations about wastewater in DKI Jakarta.
 
@@ -48,8 +41,10 @@ Resolve an Indonesian law citation, title, or shorthand to one canonical `law_id
 
 | Parameter | Type | Notes |
 |---|---|---|
-| `reference` | string | **required** — Citation or title-like reference, e.g. 'UU 27 tahun 2022' or 'UU PDP'. |
-| `region` | string | Optional region hint, e.g. 'DKI Jakarta'. |
+| `reference` | string | Citation or title-like reference, e.g. `'UU 27 tahun 2022'` or `'UU PDP'`. |
+| `references` | array of strings | Optional batch list of up to 10 references to resolve in one call. |
+| `region` | string | Optional region hint, e.g. `'DKI Jakarta'`. |
+| `response_format` | enum | `'concise'` (default) or `'detailed'`. |
 
 Region-qualified citation resolves to the exact Jakarta regulation.
 
@@ -71,6 +66,8 @@ Get compact context for a known Indonesian law and return force status, structur
 |---|---|---|
 | `law` | integer \| string | **required** — Canonical `law_id` or a citation string accepted by `resolve_law`. |
 | `detail` | enum | `summary` (default), `outline`, or `relationships`; `outline` helps choose `read_law` selectors. |
+| `include_dismissed` | boolean | Include dismissed/rejected MK reviews in `detail='relationships'` (default `false`). |
+| `response_format` | enum | `'concise'` (default) or `'detailed'`. |
 
 ~2KB orientation: status, structure counts, top-level outline.
 
@@ -90,11 +87,15 @@ Read full text of a known Indonesian law by selector, returning matching Pasal/B
 
 | Parameter | Type | Notes |
 |---|---|---|
-| `law` | integer \| string | **required** — Canonical `law_id` or a citation string accepted by `resolve_law`. |
-| `selector` | string | **required** — Selector string: `all`, `pasal 27`, `pasal 27-30`, comma-separated ranges, `bab III`, `menimbang`, `mengingat`, `penjelasan umum`, `penjelasan pasal 5`, `lampiran`. |
-| `max_chars` | integer | Maximum aggregate characters. Default `30000`; server clamp `1000`–`100000`. |
-| `cursor` | string | Opaque cursor from a prior truncated response. |
-| `versi` | enum | `asli` (default) = the indexed original text; `terkini` = unofficial consolidation, only when `law.consolidation.available`. Any other value returns `invalid_versi`; `terkini` without a published version returns `consolidation_unavailable`. |
+| `law` | integer \| string | **required** — Canonical `law_id`, citation string, or MK perkara number (e.g. `'82/PUU-XI/2013'`). |
+| `selector` | string | **required** — Selector string: `all`, `pasal 27`, `pasal 27-30`, comma-separated ranges, `bab III`, `bab V-VII`, `pasal 2 > pasal 8`, `menimbang`, `mengingat`, `penjelasan umum`, `penjelasan pasal 5`, `lampiran`, `amar`, `pertimbangan`. |
+| `max_chars` | integer | Maximum aggregate characters. Default `30000`; server clamp `1000`–`100000` (serialized JSON capped at 26 KiB). |
+| `cursor` | string | Compact stateless cursor (≤ 24 chars) from a prior truncated response. |
+| `versi` | enum | `asli` (default) = indexed original text; `terkini` = published consolidation (gracefully falls back to `asli` with `versi_fallback_note` if unavailable). |
+| `include_penjelasan` | boolean | Also return matching `penjelasan_pasal` sections for requested Pasals (default `false`). |
+| `include_cross_refs` | boolean | Include resolved Pasal cross-references (default `false`). |
+| `include_law_metadata` | boolean | Include full law header block (default `true`; set `false` on repeat reads of the same law). |
+| `response_format` | enum | `'concise'` (default) or `'detailed'`. |
 
 Outputs: `law.consolidation` `{available, version_no, as_of_date, through, unmodeled[], pending_total, url, note}` (also on `get_law_context`); `law.amendment_notice` on `asli` reads of an amended law (quote it); per-section `provenance` on `terkini` reads.
 
@@ -133,7 +134,8 @@ Search Indonesian Constitutional Court (Mahkamah Konstitusi) decisions and retur
 | `jenis_pengujian` | string | Review type, e.g. materiil or formil. |
 | `has_dissent` | boolean | True for decisions with dissenting opinion; false for decisions without dissent. |
 | `judge` | string | Constitutional justice name matched through curated aliases. |
-| `limit` | integer | Maximum results. Default 20; server clamp 1-50. |
+| `limit` | integer | Maximum results. Default `20`; server clamp `1`–`50` (serialized JSON capped at 26 KiB). |
+| `response_format` | enum | `'concise'` (default) or `'detailed'`. |
 
 Judicial-review decisions touching the Manpower Law.
 
@@ -148,42 +150,23 @@ Submit a structured Pasal.id corpus or parser issue report and return confirmati
 | Parameter | Type | Notes |
 |---|---|---|
 | `report_type` | enum | **required** — Issue category: `ocr_correction`, `missing_regulation`, `missing_pasal`, `incorrect_content`, `broken_link`, `outdated_content`, `search_failure`, or `other`. |
-| `title` | string | Optional short Indonesian title; auto-derived when omitted. |
-| `description` | string | Context; for search_failure this is the failed query. |
-| `expected_citation` | string | Expected law citation for search_failure, e.g. 'UU No. 27 Tahun 2022'. |
-| `law_id` | integer | Pasal.id law_id if known. |
-| `law_type` | string | Legacy law type, e.g. UU or PP. |
-| `law_number` | string | Legacy law number. |
-| `year` | integer | Legacy law year. |
-| `pasal_number` | string | Article number if relevant. |
-| `node_id` | integer | node_id for OCR correction. |
-| `current_content` | string | Current text for OCR correction. |
-| `suggested_content` | string | Suggested corrected text for OCR correction. |
-| `reference_url` | string | Supporting official URL, if available. |
-| `contact_email` | string | Optional contact email. |
+| `description` | string | **required** — Short problem description (for `search_failure`, the failed query). |
+| `law_id` | integer | Pasal.id `law_id` if known. |
+| `citation` | string | Law citation or expected citation (e.g. `'UU No. 27 Tahun 2022'`). |
+| `pasal` | string | Article/Pasal number if relevant (e.g. `'Pasal 25 ayat (2)'`). |
+| `suggested_fix` | string | Suggested corrected wording or supporting reference URL (required for `ocr_correction`). |
 
 Failed-search reports feed the search regression suite.
 
 ```json
-{"report_type": "search_failure", "description": "cari 'baku mutu udara jakarta'", "expected_citation": "Kepgub DKI 551/2001"}
+{"report_type": "search_failure", "description": "cari 'baku mutu udara jakarta'", "citation": "Kepgub DKI 551/2001"}
 ```
 
-## `ping`
-
-An authenticated health probe with no parameters:
-
-```json
-{}
-```
-
-Use this for liveness checks. `report_issue` submits feedback and must not be used
-to generate synthetic health-check reports.
-
-## Legacy tools
+## Legacy tools (retired)
 
 `search_laws`, `get_pasal`, `get_law_status`, `get_law_overview`,
 `get_law_structure`, `get_law_part`, `read_law_section`,
-`search_within_law`, and `list_laws` remain callable for existing
-integrations but are deprecated and hidden from current discovery. Do not
-build new integrations on them. Migrate: reading -> `read_law`,
+`search_within_law`, and `list_laws` are retired from the MCP tool surface.
+Direct calls return `isError=true` with `error_code="tool_retired"`,
+`replacement`, and `migration_url`. Migrate: reading -> `read_law`,
 orientation/status -> `get_law_context`, all search -> `search_legal`.

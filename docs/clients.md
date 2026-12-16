@@ -233,7 +233,7 @@ Use ChatGPT's current custom MCP/app connection flow with `https://mcp.pasal.id/
 
 ## Verify and troubleshoot
 
-After connecting, refresh tool discovery and check for `search_legal`, `resolve_law`, `get_law_context`, `read_law`, `search_court_decisions`, `report_issue`, and `ping`. Call `ping`, then try `resolve_law` with `{"reference":"UU 27 tahun 2022"}`.
+After connecting, refresh tool discovery and check for `search_legal`, `resolve_law`, `get_law_context`, `read_law`, `search_court_decisions`, and `report_issue`. Try `resolve_law` with `{"reference":"UU 27 tahun 2022"}`.
 
 | Symptom | Action |
 |---|---|
@@ -244,7 +244,7 @@ After connecting, refresh tool discovery and check for `search_legal`, `resolve_
 | Cursor OAuth loops on callback or stale `client_id` | Disconnect Pasal.id in **Customize → MCPs**, restart Cursor, and reconnect (or use a PAT for `cursor-agent`). |
 | Gemini CLI fails with SSE/405 errors | Ensure `~/.gemini/settings.json` uses `"httpUrl"` rather than `"url"`. |
 | Personal token rejected | Check its expiry/revocation and the `Bearer ` prefix; replace that connection's token if necessary. |
-| Old 11-tool list (`search_laws`, `get_pasal`, …) | Reconnect and refresh the client's tool cache (see the [refresh guide](https://pasal.id/hubungkan#mcp-tool-refresh)). The current discovery surface has seven tools. |
+| Old legacy tool list (`search_laws`, `get_pasal`, …) | Reconnect and refresh the client's tool cache (see the [refresh guide](https://pasal.id/hubungkan#mcp-tool-refresh)). The nine legacy tools are retired (`tool_retired`); the current discovery surface has six tools. |
 | Redirect | Use the exact endpoint `https://mcp.pasal.id/mcp` with no trailing slash. |
 | Empty search | Read `diagnostics`, try Indonesian terms or fewer filters, or resolve a known citation. |
 | Glama says unhealthy but a personal connection works | The directory test profile is separate. See [directory maintenance](directories.md). |
