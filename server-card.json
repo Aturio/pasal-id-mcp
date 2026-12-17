@@ -218,7 +218,7 @@
     },
     {
       "name": "read_law",
-      "description": "Read verbatim text of a known Indonesian law or MK decision by selector (<=26 KB JSON, short cursor pagination). Selectors: 'pasal 27', 'pasal 27-30', 'bab III', 'bab V-VII', 'pasal 2 > pasal 8', 'menimbang', 'penjelasan umum', 'penjelasan pasal 5', 'lampiran [I]', 'all', composite comma lists ('pasal 74, penjelasan pasal 74'), MK ('amar', 'pertimbangan'), PDF ('source find Pasal 65 [pages X-Y]', 'source search <term>', 'source pages 1-15').",
+      "description": "Read verbatim law or MK ruling text by selector (<=26 KB, short cursors). Selectors: 'pasal 27', 'pasal 27-30', 'bab III', 'pasal 2 > pasal 8', 'menimbang', 'penjelasan pasal 5', 'lampiran [I]', 'all', comma lists, MK ('amar', 'pertimbangan'), PDF ('source find/search/pages'). Use include_penjelasan=true for Pasal+Penjelasan in 1 call; include_law_metadata=false on repeat reads.",
       "inputSchema": {
         "additionalProperties": false,
         "properties": {
@@ -234,12 +234,12 @@
             "description": "law_id, citation, or MK perkara number, e.g. 16, 'UU 27/2022', or '82/PUU-XI/2013'."
           },
           "selector": {
-            "description": "Selector: pasal 27, pasal 27-30, bab III, bab V-VII, pasal 2 > pasal 8, menimbang, penjelasan pasal 5, lampiran I, amar, pertimbangan, all, or composite comma list.",
+            "description": "Selector: pasal 27, pasal 27-30, bab III, bab V-VII, pasal 2 > pasal 8, menimbang, penjelasan pasal 5, lampiran I, amar, pertimbangan, all, or comma list.",
             "type": "string"
           },
           "max_chars": {
             "default": 30000,
-            "description": "Max chars (default 30000, min 1000, cap 100000; serialized JSON capped at 26 KB).",
+            "description": "Max chars (default 30000, min 1000, cap 100000; wire capped at 26 KB).",
             "type": "integer"
           },
           "cursor": {
@@ -272,10 +272,11 @@
           },
           "response_format": {
             "default": "concise",
-            "description": "'concise' (default) or 'detailed'.",
+            "description": "'concise' (default), 'detailed', or 'markdown' (compact prose).",
             "enum": [
               "concise",
-              "detailed"
+              "detailed",
+              "markdown"
             ],
             "type": "string"
           }
