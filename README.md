@@ -8,6 +8,7 @@ This repository contains the public manifest, schema snapshot, and connection gu
 [![Install in ChatGPT](https://img.shields.io/badge/ChatGPT-Official_Plugin-10A37F?style=flat-square)](https://chatgpt.com/plugins/plugin_asdk_app_6ac09ba945e481918c4245256ea4022a)
 [![Install in VS Code](https://img.shields.io/badge/VS_Code-Install_Pasal.id_MCP-007ACC?style=flat-square&logo=visualstudiocode&logoColor=white)](https://vscode.dev/redirect/mcp/install?name=pasal-id&config=%7B%22name%22%3A%22pasal-id%22%2C%22type%22%3A%22http%22%2C%22url%22%3A%22https%3A%2F%2Fmcp.pasal.id%2Fmcp%22%7D)
 [![Install in Cursor](https://img.shields.io/badge/Cursor-Install_Pasal.id_MCP-111111?style=flat-square)](https://cursor.com/en/install-mcp?name=pasal-id&config=eyJ1cmwiOiJodHRwczovL21jcC5wYXNhbC5pZC9tY3AifQ%3D%3D)
+[![Add to Kiro](https://img.shields.io/badge/Kiro-Add_Pasal.id_MCP-7C3AED?style=flat-square)](https://kiro.dev/launch/mcp/add?name=pasal-id&config=%7B%22url%22%3A%22https%3A%2F%2Fmcp.pasal.id%2Fmcp%22%2C%22disabled%22%3Afalse%2C%22autoApprove%22%3A%5B%5D%7D)
 
 | | |
 |---|---|
@@ -17,6 +18,7 @@ This repository contains the public manifest, schema snapshot, and connection gu
 | Website and setup | [pasal.id](https://pasal.id) · [Hubungkan AI](https://pasal.id/hubungkan) · [Cline / Agent `llms-install.md`](llms-install.md) |
 | Live schema | [Public server card](https://mcp.pasal.id/.well-known/mcp/server-card.json) |
 | Directories | [Claude Directory](https://claude.ai/directory/pasal-id) · [ChatGPT Plugins](https://chatgpt.com/plugins/plugin_asdk_app_6ac09ba945e481918c4245256ea4022a) · [Glama](https://glama.ai/mcp/connectors/io.github.Aturio/pasal-id-mcp) · [MCP.so](https://mcp.so/servers/pasal-id-mcp) |
+| Privacy & support | [Privacy Policy](https://pasal.id/privasi) · [Feedback](https://pasal.id/masukan) · [halo@pasal.id](mailto:halo@pasal.id) |
 
 ## Connect
 
