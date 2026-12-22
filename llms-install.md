@@ -20,7 +20,7 @@ Add the remote Streamable HTTP server to the client's MCP configuration file (fo
 }
 ```
 
-When prompted, complete browser OAuth sign-in with a free Pasal.id account (`https://pasal.id`, 300 full-text article reads/day). The server supports RFC 9728 Protected Resource Metadata (`https://mcp.pasal.id/.well-known/oauth-protected-resource/mcp`, scope `openid`), RFC 7591 Dynamic Client Registration (DCR), and PKCE (`S256`).
+When prompted, complete browser OAuth sign-in with a free Pasal.id account (`https://pasal.id`; current read limits and plans: `https://pasal.id/pricing.md`). The server supports RFC 9728 Protected Resource Metadata (`https://mcp.pasal.id/.well-known/oauth-protected-resource/mcp`, scope `openid`), RFC 7591 Dynamic Client Registration (DCR), and PKCE (`S256`).
 
 ## Option 2 — Personal Access Token (Headless / non-OAuth MCP clients)
 
