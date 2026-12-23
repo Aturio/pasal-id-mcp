@@ -11,10 +11,10 @@ Search Indonesian legislation full text with validated filters and return ranked
 | Parameter | Type | Notes |
 |---|---|---|
 | `query` | string | **required** — Indonesian legal keywords, topic, or citation fragment. |
-| `law_id` | integer | Optional canonical `law_id` for within-law search. |
+| `law_id` | integer | Optional canonical `law_id` for within-law search (cannot be combined with other filters). |
 | `law` | integer \| string | Optional `law_id` or citation for within-law search, e.g. `'UU 40/2007'`. |
 | `regulation_types` | array of strings | Optional regulation type filters, e.g. `["UU", "PP"]`. |
-| `year` | integer | Exact enactment year filter. |
+| `year` | integer | Exact enactment year filter (overrides `year_from`/`year_to`). |
 | `year_from` | integer | Inclusive start year. |
 | `year_to` | integer | Inclusive end year. |
 | `status` | array of enum | Optional force-status filters: `berlaku`, `diubah`, `dicabut`, `tidak_berlaku`; for example `["berlaku", "diubah"]`. |
@@ -41,7 +41,7 @@ Resolve an Indonesian law citation, title, or shorthand to one canonical `law_id
 
 | Parameter | Type | Notes |
 |---|---|---|
-| `reference` | string | Citation or title-like reference, e.g. `'UU 27 tahun 2022'` or `'UU PDP'`. |
+| `reference` | string | Citation, title, shorthand, or `pasal.id` URL, e.g. `'UU 27 tahun 2022'` or `'UU PDP'`. |
 | `references` | array of strings | Optional batch list of up to 10 references to resolve in one call. |
 | `region` | string | Optional region hint, e.g. `'DKI Jakarta'`. |
 | `response_format` | enum | `'concise'` (default) or `'detailed'`. |
@@ -88,14 +88,14 @@ Read full text of a known Indonesian law by selector, returning matching Pasal/B
 | Parameter | Type | Notes |
 |---|---|---|
 | `law` | integer \| string | **required** — Canonical `law_id`, citation string, or MK perkara number (e.g. `'82/PUU-XI/2013'`). |
-| `selector` | string | **required** — Selector string: `all`, `pasal 27`, `pasal 27-30`, comma-separated ranges, `bab III`, `bab V-VII`, `pasal 2 > pasal 8`, `menimbang`, `mengingat`, `penjelasan umum`, `penjelasan pasal 5`, `lampiran`, `amar`, `pertimbangan`. |
+| `selector` | string | **required** — Selector string: `all`, `pasal 27`, `pasal 27-30`, comma-separated ranges, `bab III`, `bab V-VII`, `pasal 2 > pasal 8`, `menimbang`, `mengingat`, `penjelasan umum`, `penjelasan pasal 5`, `lampiran`, `lampiran I`, `amar`, `pertimbangan`; comma lists take at most 6 items. Source-PDF selectors (`source find Pasal N`, `source search <term>`, `source pages X-Y`) read the official PDF when parsed text has a gap and cannot be mixed with the others. |
 | `max_chars` | integer | Maximum aggregate characters. Default `30000`; server clamp `1000`–`100000` (serialized JSON capped at 26 KiB). |
 | `cursor` | string | Compact stateless cursor (≤ 24 chars) from a prior truncated response. |
 | `versi` | enum | `asli` (default) = indexed original text; `terkini` = published consolidation (gracefully falls back to `asli` with `versi_fallback_note` if unavailable). |
 | `include_penjelasan` | boolean | Also return matching `penjelasan_pasal` sections for requested Pasals (default `false`). |
 | `include_cross_refs` | boolean | Include resolved Pasal cross-references (default `false`). |
 | `include_law_metadata` | boolean | Include full law header block (default `true`; set `false` on repeat reads of the same law). |
-| `response_format` | enum | `'concise'` (default) or `'detailed'`. |
+| `response_format` | enum | `'concise'` (default), `'detailed'`, or `'markdown'` (compact prose). |
 
 Outputs: `law.consolidation` `{available, version_no, as_of_date, through, unmodeled[], pending_total, url, note}` (also on `get_law_context`); `law.amendment_notice` on `asli` reads of an amended law (quote it); per-section `provenance` on `terkini` reads.
 
@@ -126,12 +126,12 @@ Search Indonesian Constitutional Court (Mahkamah Konstitusi) decisions and retur
 
 | Parameter | Type | Notes |
 |---|---|---|
-| `query` | string | Optional topic/classification keyword, e.g. `'pemilu'` or `'kebebasan berserikat'`. |
-| `reviewed_law` | string | Law being reviewed, e.g. `'UU 13 tahun 2003'`, `'UU PDP'`, or a `law_id`. |
+| `query` | string | Optional topic keyword or perkara number, e.g. `'pemilu'` or `'168/PUU-XXI/2023'`. |
+| `reviewed_law` | integer \| string | Law being reviewed: a `law_id` or citation, e.g. `16`, `'UU 13 tahun 2003'`, or `'UU PDP'`. |
 | `lane` | enum | Case lane: `puu`, `skln`, `phpu`, or `phpkada`. |
-| `amar` | string | Decision outcome filter, e.g. dikabulkan_sebagian, ditolak, inkonstitusional_bersyarat. |
-| `year` | integer | Decision year. |
-| `jenis_pengujian` | string | Review type, e.g. materiil or formil. |
+| `amar` | enum | Verdict filter: `dikabulkan_seluruh`, `dikabulkan_sebagian`, `ditolak`, `tidak_diterima`, `konstitusional_bersyarat`, `inkonstitusional_bersyarat`, or `__ketetapan__`. |
+| `year` | integer | Registration or decision year (matches either). |
+| `jenis_pengujian` | enum | Review type: `materiil` or `formil`. |
 | `has_dissent` | boolean | True for decisions with dissenting opinion; false for decisions without dissent. |
 | `judge` | string | Constitutional justice name matched through curated aliases. |
 | `limit` | integer | Maximum results. Default `20`; server clamp `1`–`50` (serialized JSON capped at 26 KiB). |
@@ -150,11 +150,11 @@ Submit a structured Pasal.id corpus or parser issue report and return confirmati
 | Parameter | Type | Notes |
 |---|---|---|
 | `report_type` | enum | **required** — Issue category: `ocr_correction`, `missing_regulation`, `missing_pasal`, `incorrect_content`, `broken_link`, `outdated_content`, `search_failure`, or `other`. |
-| `description` | string | **required** — Short problem description (for `search_failure`, the failed query). |
-| `law_id` | integer | Pasal.id `law_id` if known. |
-| `citation` | string | Law citation or expected citation (e.g. `'UU No. 27 Tahun 2022'`). |
+| `description` | string | What is wrong or expected, at most 2000 characters. Required for `search_failure` (the failed query); optional in the schema otherwise. |
+| `law_id` | integer | Pasal.id `law_id` if known (`1`–`2147483647`). |
+| `citation` | string | Law citation (e.g. `'UU No. 27 Tahun 2022'`) or an official source URL (`https://...`). |
 | `pasal` | string | Article/Pasal number if relevant (e.g. `'Pasal 25 ayat (2)'`). |
-| `suggested_fix` | string | Suggested corrected wording or supporting reference URL (required for `ocr_correction`). |
+| `suggested_fix` | string | Proposed corrected text (required for `ocr_correction`). |
 
 Failed-search reports feed the search regression suite.
 
