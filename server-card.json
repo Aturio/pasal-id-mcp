@@ -25,7 +25,7 @@
   },
   "pricing": {
     "model": "freemium",
-    "currency": "USD",
+    "currency": "IDR",
     "pricingUrl": "https://pasal.id/pricing.md",
     "pricingJsonUrl": "https://pasal.id/pricing.json",
     "plansUrl": "https://pasal.id/harga",
@@ -526,21 +526,21 @@
       "name": "ember_tax_retribusi",
       "title": "Pratinjau Retribusi Daerah HKPD (Ember Unverified, QUALITY_HOLD)",
       "uri": "pasal://tax/retribusi",
-      "description": "Pratinjau read-only ekstraksi Ember (ember_extracted_unverified, kalibrasi tertunda, tanpa klaim perhitungan) atas 78.514 fakta retribusi daerah lintas 441 yurisdiksi (4 kelompok retribusi; 8 daerah uji buta #862 dikecualikan).",
+      "description": "Pratinjau read-only ekstraksi Ember (ember_extracted_unverified, kalibrasi tertunda, tanpa klaim perhitungan) atas 98.254 fakta retribusi daerah lintas 461 yurisdiksi (4 kelompok retribusi; 8 daerah uji buta #862 dikecualikan).",
       "mimeType": "application/json"
     },
     {
       "name": "ember_tax_lineage",
       "title": "Pratinjau Silsilah Perubahan & Pencabutan Peraturan Pajak (Ember Unverified, QUALITY_HOLD)",
       "uri": "pasal://tax/lineage",
-      "description": "Pratinjau read-only ekstraksi Ember (ember_extracted_unverified, kalibrasi tertunda, tanpa klaim perhitungan) atas 146.782 kartu peraturan dan 14.155 tepi perubahan/pencabutan pajak (312 peraturan prioritas & 2.411 tepi terkemas; 8 daerah uji buta #862 dikecualikan).",
+      "description": "Pratinjau read-only ekstraksi Ember (ember_extracted_unverified, kalibrasi tertunda, tanpa klaim perhitungan) atas 156.518 kartu peraturan dan 14.561 tepi perubahan/pencabutan pajak (516 peraturan prioritas & 2.162 tepi terkemas; 8 daerah uji buta #862 dikecualikan).",
       "mimeType": "application/json"
     },
     {
       "name": "ember_topics_preview",
       "title": "Pratinjau 54 Faset Topik Hukum Korpus Pasal.id (Ember Unverified, QUALITY_HOLD)",
       "uri": "pasal://topics",
-      "description": "Pratinjau read-only ekstraksi Ember (ember_extracted_unverified, kalibrasi tertunda, tanpa klaim perhitungan) atas 54/54 faset taksonomi resmi (151.343 baris topik pada 123.136 peraturan; 'lainnya' dan usulan dikecualikan; 8 daerah uji buta #862 dikecualikan).",
+      "description": "Pratinjau read-only ekstraksi Ember (ember_extracted_unverified, kalibrasi tertunda, tanpa klaim perhitungan) atas 54/54 faset taksonomi resmi (163.182 baris topik pada 132.595 peraturan; 'lainnya' dan usulan dikecualikan; 8 daerah uji buta #862 dikecualikan).",
       "mimeType": "application/json"
     },
     {
