@@ -10,8 +10,8 @@ This extension connects Gemini CLI to the hosted Pasal.id MCP server (`https://m
    - Call `read_law(law=law_id, selector=...)` with focused selectors such as `"pasal 27"`, `"pasal 27-30"`, `"bab III"`, `"penjelasan pasal 5"`, or `"all"`. Pass `versi="terkini"` only when `law.consolidation.available` is `true` and the user wants current consolidated text.
 2. **Unknown regulation / topic discovery:**
    - Call `search_legal(query=...)` with concise Indonesian keywords (avoid boolean operator syntax) and optional filters (`regulation_types`, `year`, `year_from`, `year_to`, `status`, `issuing_body`, `region`), then inspect selected `law_id`s with `get_law_context` / `read_law`.
-3. **Constitutional Court (Mahkamah Konstitusi) decisions:**
-   - Call `search_court_decisions` with `reviewed_law`, `query`, `lane` (`puu`, `skln`, `phpu`, `phpkada`), `amar`, `year`, `has_dissent`, or `judge`. Court search covers MK metadata only (not Mahkamah Agung full holdings).
+3. **Court decisions (Constitutional Court / MK and Supreme Court / MA):**
+   - Call `search_court_decisions` with `reviewed_law`, `query`, `lane` (`puu`, `skln`, `phpu`, `phpkada`, or opt-in `ma`), `amar`, `year`, `has_dissent`, or `judge`. Default searches cover MK only; pass `lane="ma"` to search published Mahkamah Agung decisions and quote-grounded `doctrinal_summary` cards.
 4. **Issue reporting:**
    - Only call `report_issue` when the user explicitly asks to report a diagnosed Pasal.id data defect (never as a liveness probe).
 

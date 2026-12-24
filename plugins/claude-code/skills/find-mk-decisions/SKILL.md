@@ -1,6 +1,6 @@
 ---
 name: find-mk-decisions
-description: Discover Indonesian Constitutional Court (MK) cases by reviewed law, case/topic and supported metadata filters, with dates, outcome categories and reader links. Use for case discovery; do not use for Supreme Court (MA) cases, full judgment reasoning, verbatim orders or dissent attribution.
+description: Discover Indonesian Constitutional Court (MK) cases by reviewed law, case/topic and supported metadata filters, with dates, outcome categories and reader links. For published Supreme Court (MA) cases and doctrinal summaries, pass lane="ma". Do not invent verbatim orders or dissent attribution beyond retrieved text.
 ---
 
 Find MK case metadata for further examination. The tool names below refer to this plugin's Pasal MCP. These tools support discovery; they do not provide a reliable judgment-reader contract for holdings, ratio or verbatim orders.

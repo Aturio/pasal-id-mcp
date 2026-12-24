@@ -60,7 +60,7 @@ Ambiguous shorthand returns candidates (UU 1/2023 vs UU 1/1946) instead of guess
 
 ## `get_law_context`
 
-Get compact context for a known Indonesian law and return force status, structure outline, recorded amendment/MK relationships, and `law.consolidation` availability. Call before `read_law` to verify current legal status and pick compact selectors.
+Get compact context for a known Indonesian law and return force status, structure outline, recorded amendment/MK relationships, high-confidence `topics` (for statutes), `doctrinal_summary` (for MK PUU / MA decisions), and `law.consolidation` availability. Call before `read_law` to verify current legal status and pick compact selectors.
 
 | Parameter | Type | Notes |
 |---|---|---|
@@ -122,13 +122,13 @@ responses using the returned cursor and the same law/selector.
 
 ## `search_court_decisions`
 
-Search Indonesian Constitutional Court (Mahkamah Konstitusi) decisions and return case metadata, verdict labels (`amar`), reviewed laws, and official `mkri.id` links. Filter by `reviewed_law` (any citation/`law_id` accepted by `resolve_law`), case lane, outcome, year, dissent, or justice.
+Search Indonesian Constitutional Court (Mahkamah Konstitusi / MK, default) and opt-in Supreme Court (Mahkamah Agung / MA, `lane="ma"`) decisions and return case metadata, verdict labels (`amar`), reviewed laws, quote-grounded `doctrinal_summary` cards when available, and official/reader links. Filter by `reviewed_law` (any citation/`law_id` accepted by `resolve_law`), case lane, outcome, year, dissent, or justice.
 
 | Parameter | Type | Notes |
 |---|---|---|
 | `query` | string | Optional topic keyword or perkara number, e.g. `'pemilu'` or `'168/PUU-XXI/2023'`. |
 | `reviewed_law` | integer \| string | Law being reviewed: a `law_id` or citation, e.g. `16`, `'UU 13 tahun 2003'`, or `'UU PDP'`. |
-| `lane` | enum | Case lane: `puu`, `skln`, `phpu`, or `phpkada`. |
+| `lane` | enum | Case lane: `puu`, `skln`, `phpu`, `phpkada` (MK, default when omitted), or opt-in `ma` (Mahkamah Agung doctrinal cards). |
 | `amar` | enum | Verdict filter: `dikabulkan_seluruh`, `dikabulkan_sebagian`, `ditolak`, `tidak_diterima`, `konstitusional_bersyarat`, `inkonstitusional_bersyarat`, or `__ketetapan__`. |
 | `year` | integer | Registration or decision year (matches either). |
 | `jenis_pengujian` | enum | Review type: `materiil` or `formil`. |

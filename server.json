@@ -2,8 +2,8 @@
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "io.github.Aturio/pasal-id-mcp",
   "title": "Pasal.id — Indonesian Law",
-  "description": "Search Indonesian laws, resolve citations, read articles, and find Constitutional Court decisions.",
-  "version": "2.1.0",
+  "description": "Search Indonesian laws, resolve citations, read articles, and find Constitutional Court (MK) and Supreme Court (MA) decisions.",
+  "version": "2.2.0",
   "repository": {
     "url": "https://github.com/Aturio/pasal-id-mcp",
     "source": "github"

@@ -7,7 +7,7 @@
 - Authenticated MCP `tools/list` is authoritative for the executable tool contract. Verify that it agrees with the public card after a runtime change.
 - [Hubungkan AI](https://pasal.id/hubungkan) and [methodology](https://pasal.id/metodologi) describe the user-facing setup and data claims.
 
-The current surface has six research/feedback tools (`ping` is hidden from discovery; health probes use `GET /healthz`). Legacy tool names are retired (`tool_retired`) and must not be promoted. The listed court search supports MK only.
+The current surface has six research/feedback tools (`ping` is hidden from discovery; health probes use `GET /healthz`). Legacy tool names are retired (`tool_retired`) and must not be promoted. The listed court search defaults to MK and supports opt-in MA doctrinal search via `lane="ma"`.
 
 ## Publish a metadata update
 

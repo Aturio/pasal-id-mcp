@@ -15,13 +15,21 @@
     ],
     "description": "Akses MCP terautentikasi ke peraturan perundang-undangan Indonesia dengan data terstruktur, sitasi yang dapat diperiksa, dan tautan sumber resmi. Cari 200.000+ peraturan, ambil teks Pasal yang tepat, dan verifikasi status perubahan atau pencabutan sebelum mengutip."
   },
-  "instructions": "Pasal.id — Indonesian legal corpus (informasi hukum, bukan nasihat hukum; verifikasi ke sumber resmi). Hierarchy: UUD > TAP_MPR > UU/PERPPU > PP > PERPRES > PERMEN/PERBAN > PERDA/PERGUB/PERBUP.\nRules:\n- Known citation: call read_law or get_law_context directly (both accept citations or law_id); use resolve_law only when uncertain.\n- Unknown law: search_legal with 2-8 Indonesian legal terms (no AND/OR/NOT), then pass returned law_id.\n- Always cite as 'Pasal X UU No. Y Tahun Z'. Note if law.source.verified=false or law.amendment_notice/amended_by/revoked_by warns of changes.\n- For MK rulings, use search_court_decisions; for PDF page gaps, use read_law selector 'source find Pasal N' or 'source pages X-Y'.",
+  "instructions": "Pasal.id: Indonesian legal corpus (bukan nasihat hukum; verifikasi sumber resmi). Hierarchy: UUD>TAP_MPR>UU/PERPPU>PP>PERPRES>PERMEN/PERBAN>PERDA/PERGUB/PERBUP.\n- Known citation: read_law/get_law_context directly (citation/law_id); resolve_law if unsure.\n- Unknown: search_legal (2-8 Indonesian terms, no AND/OR/NOT), then law_id.\n- Cite 'Pasal X UU No. Y Tahun Z'. Flag source.verified=false, amendment_notice/amended_by/revoked_by, constitutional_court_rulings.\n- MK: search_court_decisions (affected_pasals, decision_kind, separate_opinions); PDF gaps: read_law 'source find Pasal N'/'source search <term>'/'source pages X-Y'.\n- Tax (pasal://tax-intelligence/*): read-only non-binding ref; fail-closed on unverified/expired KMK.",
   "authentication": {
     "required": true,
     "schemes": [
       "oauth2",
       "bearer"
     ]
+  },
+  "pricing": {
+    "model": "freemium",
+    "currency": "USD",
+    "pricingUrl": "https://pasal.id/pricing.md",
+    "pricingJsonUrl": "https://pasal.id/pricing.json",
+    "plansUrl": "https://pasal.id/harga",
+    "freeDailyFulltextReads": 1000
   },
   "tools": [
     {
@@ -234,7 +242,7 @@
             "description": "law_id, citation, or MK perkara number, e.g. 16, 'UU 27/2022', or '82/PUU-XI/2013'."
           },
           "selector": {
-            "description": "Selector: pasal 27, pasal 27-30, bab III, bab V-VII, pasal 2 > pasal 8, menimbang, penjelasan pasal 5, lampiran I, amar, pertimbangan, all, or comma list.",
+            "description": "Selector: pasal 27, pasal 27-30, bab III, bab V-VII, pasal 2 > pasal 8, menimbang, penjelasan pasal 5, lampiran I, amar, pertimbangan, all, or comma list (<=6 tree items, no source mix).",
             "type": "string"
           },
           "max_chars": {
@@ -297,7 +305,7 @@
     },
     {
       "name": "search_court_decisions",
-      "description": "Search Indonesian Constitutional Court (MK) decisions by reviewed_law (citation or law_id), case number, topic, lane, amar, or year. MK only (not MA). Returns {results, total, reviewed_law?, notices?} with verdict_text and read_hint to read verbatim Amar/Pertimbangan via read_law.",
+      "description": "Search MK and MA (lane='ma') court decisions by reviewed_law, case number, topic, lane, amar, or year. Returns {results, total, reviewed_law?, notices?} with verdict_text and read_hint.",
       "inputSchema": {
         "additionalProperties": false,
         "properties": {
@@ -317,12 +325,13 @@
             "description": "Reviewed law_id or citation, e.g. 16, 'UU 13/2003', or 'UU PDP'."
           },
           "lane": {
-            "description": "MK lane.",
+            "description": "MK lane or 'ma'.",
             "enum": [
               "puu",
               "skln",
               "phpu",
-              "phpkada"
+              "phpkada",
+              "ma"
             ],
             "type": "string"
           },
@@ -449,6 +458,111 @@
       "uri": "pasal://guides/research-workflow",
       "description": "Alur kerja untuk menjawab pertanyaan hukum Indonesia dengan sitasi Pasal.id.",
       "mimeType": "text/markdown"
+    },
+    {
+      "name": "tax_intelligence_overview",
+      "title": "Ringkasan Cakupan Tax Intelligence Indonesia (Scoped Beta)",
+      "uri": "pasal://tax-intelligence/overview",
+      "description": "Ringkasan read-only cakupan formalisasi pajak Indonesia (25 domain, 38 provinsi, 405 Kab/Kota terverifikasi + 6 DKI = 411/514, 225 all-4, 534 Perbup/Perwali NJKP [58 terhubung PBB-P2], 15 rumpun pajak pusat, 70 mitra P3B aktif terverifikasi, 68 anomali, 1.277 tautan / 1.243 URL Pasal.id terverifikasi; status PUBLIC_SCOPED_BETA) tanpa perhitungan pajak otomatis.",
+      "mimeType": "application/json"
+    },
+    {
+      "name": "tax_intelligence_coverage",
+      "title": "Cakupan Formalisasi Hukum Pajak Indonesia (Scoped Beta)",
+      "uri": "pasal://tax-intelligence/coverage",
+      "description": "Ringkasan read-only cakupan formalisasi 25 domain pajak Indonesia (Lean 4.36.0) dan status PUBLIC_SCOPED_BETA tanpa perhitungan pajak otomatis.",
+      "mimeType": "application/json"
+    },
+    {
+      "name": "verified_tax_anomalies",
+      "title": "Indeks Anomali & Kontradiksi Teks Pajak Terverifikasi (Scoped Beta)",
+      "uri": "pasal://tax-intelligence/anomalies",
+      "description": "Indeks read-only temuan kontradiksi dan anomali verbatim dari PDF/HTML resmi pemerintah (F-01 s.d. F-68), lengkap dengan tautan verifikasi resmi.",
+      "mimeType": "application/json"
+    },
+    {
+      "name": "verified_tax_provinces",
+      "title": "Indeks Jadwal Pajak Daerah 38 Provinsi Terverifikasi (Scoped Beta)",
+      "uri": "pasal://tax-intelligence/provinces",
+      "description": "Indeks read-only jadwal 7 pajak provinsi UU 1/2022 HKPD lintas 38 provinsi (35 terverifikasi PDF resmi + 3 enacted-but-offline, 163 Pergub pelaksana), tanpa perhitungan pajak otomatis.",
+      "mimeType": "application/json"
+    },
+    {
+      "name": "verified_tax_national",
+      "title": "Jadwal & Linimasa 15 Rumpun Pajak Pusat Terverifikasi (Scoped Beta)",
+      "uri": "pasal://tax-intelligence/national",
+      "description": "Jadwal read-only dan linimasa tanggal berlaku 15 rumpun pajak pemerintah pusat (PPN v4, PPh v5, Pajak Karbon, PBB-P3, Bea Meterai v2, PPnBM v3, Cukai, Kepabeanan v3, KUP v4, BPJS/Tapera v1, Pillar Two/GloBE v1, Insentif Pajak v1, PPh Akuntan PMK 141/72/172/18 v1, Sengketa Pajak UU 14/2002 v1, PPh 21 Bukan Pegawai PMK 168/2023 v1).",
+      "mimeType": "application/json"
+    },
+    {
+      "name": "verified_tax_districts",
+      "title": "Indeks Jadwal Pajak Daerah 514 Kabupaten/Kota HKPD (Scoped Beta)",
+      "uri": "pasal://tax-intelligence/districts",
+      "description": "Ringkasan read-only denominator penuh 514 Kab/Kota (431 terkompilasi, 405 otonom terverifikasi + 6 DKI = 411/514, 225 all-4, 276 era perubahan multi-era, omzet harian PBJT, 58 NJKP Perbup terhubung PBB-P2, 8 daerah uji buta #862 dikecualikan) dengan panduan pencarian.",
+      "mimeType": "application/json"
+    },
+    {
+      "name": "verified_tax_perbup_njkp",
+      "title": "Katalog Perbup/Perwali NJKP PBB-P2 Kabupaten/Kota (Scoped Beta)",
+      "uri": "pasal://tax-intelligence/perbup-njkp",
+      "description": "Indeks read-only 534 PDF Perbup/Perwali pelaksana PBB-P2 lintas 279 Kab/Kota (100 daerah NJKP terverifikasi: 40 flat, 38 berjenjang, 22 sub-tarif pangan; 58 terhubung PBB-P2, 98 anomali, 480 tautan Pasal.id terverifikasi).",
+      "mimeType": "application/json"
+    },
+    {
+      "name": "verified_kmk_rates",
+      "title": "Katalog KMK Suku Bunga Acuan (25 Bulan) & Kurs Pajak (24 Minggu) Kemenkeu (Scoped Beta)",
+      "uri": "pasal://tax-intelligence/kmk-rates",
+      "description": "Katalog read-only KMK Suku Bunga Acuan KUP (25 bulan, 2024-12-01 s.d. 2026-12-31) dan KMK Kurs Pajak mingguan BKF Kemenkeu (24 minggu, s.d. KMK 61/MK/EF.2/2026, 25 mata uang/minggu) beserta sitasi, SHA-256 PDF resmi, dan status kesegaran WIB.",
+      "mimeType": "application/json"
+    },
+    {
+      "name": "verified_tax_p3b",
+      "title": "Katalog P3B (Tax Treaty) 74 Mitra Bilateral Indonesia & PMK 112/2025 (Scoped Beta)",
+      "uri": "pasal://tax-intelligence/p3b",
+      "description": "Indeks read-only 74 mitra P3B Indonesia (70 aktif terverifikasi termasuk Protokol CH 2007 & 7 mirror resmi mitra, 1 parsial MN, 63 BPT, 11 tarif jasa teknis, 0 review protokol tertunda, 1 transportasi udara SA, 2 cover-only DD/TJ), PMK 112/2025 & 47/47 BEPS MLI CTA, beserta 93/93 tautan Pasal.id terverifikasi.",
+      "mimeType": "application/json"
+    },
+    {
+      "name": "ember_tax_retribusi",
+      "title": "Pratinjau Retribusi Daerah HKPD (Ember Unverified, QUALITY_HOLD)",
+      "uri": "pasal://tax/retribusi",
+      "description": "Pratinjau read-only ekstraksi Ember (ember_extracted_unverified, kalibrasi tertunda, tanpa klaim perhitungan) atas 78.514 fakta retribusi daerah lintas 441 yurisdiksi (4 kelompok retribusi; 8 daerah uji buta #862 dikecualikan).",
+      "mimeType": "application/json"
+    },
+    {
+      "name": "ember_tax_lineage",
+      "title": "Pratinjau Silsilah Perubahan & Pencabutan Peraturan Pajak (Ember Unverified, QUALITY_HOLD)",
+      "uri": "pasal://tax/lineage",
+      "description": "Pratinjau read-only ekstraksi Ember (ember_extracted_unverified, kalibrasi tertunda, tanpa klaim perhitungan) atas 146.782 kartu peraturan dan 14.155 tepi perubahan/pencabutan pajak (312 peraturan prioritas & 2.411 tepi terkemas; 8 daerah uji buta #862 dikecualikan).",
+      "mimeType": "application/json"
+    },
+    {
+      "name": "ember_topics_preview",
+      "title": "Pratinjau 54 Faset Topik Hukum Korpus Pasal.id (Ember Unverified, QUALITY_HOLD)",
+      "uri": "pasal://topics",
+      "description": "Pratinjau read-only ekstraksi Ember (ember_extracted_unverified, kalibrasi tertunda, tanpa klaim perhitungan) atas 54/54 faset taksonomi resmi (151.343 baris topik pada 123.136 peraturan; 'lainnya' dan usulan dikecualikan; 8 daerah uji buta #862 dikecualikan).",
+      "mimeType": "application/json"
+    },
+    {
+      "name": "kuhp_intelligence_overview",
+      "title": "Ringkasan Verifikasi Formal KUHP 2023 & UU 1/2026 (Pratinjau Riset Non-Mengikat)",
+      "uri": "pasal://kuhp/overview",
+      "description": "Ringkasan read-only verifikasi formal KUHP Baru (UU 1/2023 jo. UU 1/2026) pada tangga Bommarito L0–L4: 4 UU terverifikasi (623 pasal hidup), 10 teorema L3 + 5 atestasi struktural L1 Lean 4.36.0 (0 aksioma kustom), 6 kueri SMT-LIB2, 15/15 gerbang keterlacakan, 53 putusan PUU MK (3 mengubah norma Agu 2026), 187 UU sektoral disesuaikan & 7 lead indeks Perda 2026 (L1) yang belum diverifikasi PDF resmi, serta 7 batas abstensi L4; pratinjau riset non-mengikat (public_release=false).",
+      "mimeType": "application/json"
+    },
+    {
+      "name": "kuhp_intelligence_findings",
+      "title": "Temuan Verifikasi Formal L1/L3 & Saksi SMT KUHP (Pratinjau Riset Non-Mengikat)",
+      "uri": "pasal://kuhp/findings",
+      "description": "Indeks read-only 11 temuan (5 L1 struktural/Bill-Linter & putusan MK 2026 termasuk Pasal 622(18) dan Pasal 82(3) Lampiran III; 6 temuan formal L3/L4 Lean/SMT termasuk celah Pasal 136, tebing tepat 5 tahun di 54 pasal, verifikasi 730 baris Lampiran III & dataran Rp13M, kelayakan 2/3 pada 7 pasal minimum khusus), didukung 10 teorema L3 + 5 atestasi struktural L1 Lean 4.36.0, 6 kueri SMT-LIB2, dan 5 saksi counterexample SMT sat konkret; pratinjau riset non-mengikat.",
+      "mimeType": "application/json"
+    },
+    {
+      "name": "kuhp_intelligence_buku_kesatu",
+      "title": "Parameter SSOT Buku Kesatu KUHP & Batas Abstensi L4 (Pratinjau Riset Non-Mengikat)",
+      "uri": "pasal://kuhp/buku-kesatu",
+      "description": "Parameter aturan matematis SSOT Buku Kesatu UU 1/2023 jo. UU 1/2026 (8 kategori denda Pasal 79, 4 lapis progresif Lampiran III maks 730 hari, rasio Pasal 17/21/68/127, komparator pidana alternatif Pasal 70/71/75/76/85, korporasi Pasal 121 + 10% laba, daluwarsa Pasal 136/142) beserta registri 7 batas abstensi L4_open_textured_abstention; tanpa perhitungan pemidanaan otomatis.",
+      "mimeType": "application/json"
     }
   ],
   "prompts": [

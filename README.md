@@ -120,10 +120,10 @@ The live v2 interface provides **six research and feedback tools** (`ping` is hi
 | `resolve_law` | Resolve one or more titles, citations, or abbreviations to canonical `law_id`s, or receive candidates when ambiguous. |
 | `get_law_context` | Check a law's summary, structure, legal status, and amendment or court-review relationships before reading. |
 | `read_law` | Read selected articles, multiple ranges, chapters, preambles, elucidation, or appendices using character budgets and compact continuation cursors. |
-| `search_court_decisions` | Search **Mahkamah Konstitusi** decisions by topic, reviewed law, case lane, outcome, year, dissent, or judge. |
+| `search_court_decisions` | Search **Mahkamah Konstitusi** (MK, default) and opt-in **Mahkamah Agung** (`lane="ma"`) decisions by topic, reviewed law, case lane, outcome, year, dissent, or judge. |
 | `report_issue` | Submit a real data correction or failed-search report. This tool writes feedback; it is not a health probe. |
 
-When a law is named, use `resolve_law` → `get_law_context` → `read_law`. When the relevant law is unknown, start with `search_legal`. Reuse returned IDs, inspect diagnostics and recovery guidance, and cite the supplied reader and official-source links. Court search currently covers MK; this interface does not advertise Mahkamah Agung search.
+When a law is named, use `resolve_law` → `get_law_context` → `read_law`. When the relevant law is unknown, start with `search_legal`. Reuse returned IDs, inspect diagnostics and recovery guidance, and cite the supplied reader and official-source links. Court search defaults to MK and supports opt-in Supreme Court (Mahkamah Agung) doctrinal card search with `lane="ma"`.
 
 [Parameter reference and examples](docs/tools.md) · [Checked-in public schema](server-card.json)
 
