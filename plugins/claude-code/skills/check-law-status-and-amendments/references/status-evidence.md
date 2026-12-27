@@ -16,4 +16,4 @@ For historical questions, state the requested cutoff and inspect relevant dates 
 
 Reuse each retrieved context or provision in the evidence map. Follow returned reading cursors when relevant text is truncated. Once both sides of the requested comparison and any material commencement limitation are supported, report the remaining gap instead of expanding into a full corpus audit.
 
-MK review links identify cases to investigate outside this text-reading workflow. Their structured outcomes do not identify every affected provision or the judgment's reasoning; these tools do not expose full MK judgment text.
+MK review links can be inspected further via `get_law_context` (`decision_meta`, `doctrinal_summary`, precedent links) and MK `read_law` selectors (`amar`, `pertimbangan`, `dissent`) when parsed decision text is available. Structured outcome labels alone do not identify every affected provision or the full judgment reasoning; where parsed text is unavailable, direct the user to the supplied source link.

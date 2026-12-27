@@ -16,4 +16,4 @@ For local instruments, ensure the selected issuing locality matches the request.
 
 Record only meaningful limits: what was searched/read, which requested text was missing, and how uncertainty affects the answer. Avoid claiming exhaustive coverage, current legal force, or an exact historical consolidation from a bounded search.
 
-For MK or MA requests requiring judgment reasoning, explain the decision-reader limitation. The MK discovery workflow can identify cases, but an outcome category is not the holding.
+For MK or MA requests, use `search_court_decisions` (default MK, or `lane="ma"` for published Supreme Court cases), inspect `get_law_context` (`decision_meta`, `doctrinal_summary`, precedent links) and parsed MK sections via `read_law` (`amar`, `pertimbangan`, `dissent`) when available, and distinguish metadata or AI doctrinal summaries from verbatim judgment text.

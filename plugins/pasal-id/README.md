@@ -11,7 +11,7 @@ After installing or updating, inspect the host's connection/tool inventory: plug
 | Verify an Indonesian law citation | Exact retrieved Pasal text, comparison, pinpoint and link | Missing/suppressed text cannot certify a quote |
 | Research Indonesian law | A concise memo from provisions actually read | Keyword discovery and bounded corpus coverage |
 | Check law status and amendments | Recorded relationship evidence and focused text comparison | No complete historical consolidation |
-| Find MK decisions | Case identities, recorded dates/outcomes and reader links | Metadata discovery; no MA corpus or full MK reasoning |
+| Find MK decisions | Case identities, dates/outcomes, doctrinal cards, MK section text, and reader links | Distinguish metadata/doctrinal summaries from verbatim judgments; verify unparsed cases via source link |
 
 The plugin does not submit feedback as a research side effect. A user-requested report is a separate write, limited to a diagnosed problem and necessary nonsensitive detail.
 
