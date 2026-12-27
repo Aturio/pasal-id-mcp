@@ -1,6 +1,6 @@
 # Tool reference (live v2 interface)
 
-The live interface exposes **six research and feedback tools** (`ping` is hidden from discovery; health probes use `GET /healthz`). The public [server card](https://mcp.pasal.id/.well-known/mcp/server-card.json) and [checked-in snapshot](../server-card.json) document their input schemas. Authenticated MCP `tools/list` is authoritative for the executable contract. Snapshot refreshed on December 17, 2026; the runtime reports version `2.1.0` (dual-era `2025-11-25` stateful + `2026-07-28` stateless).
+The live interface exposes **six research and feedback tools** (`ping` is hidden from discovery; health probes use `GET /healthz`). The public [server card](https://mcp.pasal.id/.well-known/mcp/server-card.json) and [checked-in snapshot](../server-card.json) document their input schemas. Authenticated MCP `tools/list` is authoritative for the executable contract. Snapshot refreshed on December 27, 2026; the runtime reports version `2.1.0` (dual-era `2025-11-25` stateful + `2026-07-28` stateless).
 
 All tools return single-serialized JSON in `content[0].text` (`structuredContent` omitted, ≤ 26 KiB UTF-8 JSON wire cap) and set MCP `isError=true` on typed data errors (`error_code`, `message`, `recovery.suggestion`, `valid_values`). Workflow: `resolve_law` -> `get_law_context` -> `read_law`; use `search_legal` when the relevant law is unknown.
 
@@ -20,7 +20,9 @@ Search Indonesian legislation full text with validated filters and return ranked
 | `status` | array of enum | Optional force-status filters: `berlaku`, `diubah`, `dicabut`, `tidak_berlaku`; for example `["berlaku", "diubah"]`. |
 | `issuing_body` | string | Optional issuing body or abbreviation, e.g. `DPR`, `Presiden`, or `OJK`. |
 | `region` | string | Issuing jurisdiction for local regulations, e.g. `DKI Jakarta` or `Kota Bekasi`. |
+| `topic` | string | Optional Pasal.id Pro legal topic facet filter (e.g. `pajak_daerah`, `ketenagakerjaan`). |
 | `limit` | integer | Maximum results. Default `10`; server clamp `1`–`20`. |
+| `offset` | integer | Pagination offset (`0`–`200`). When `has_more=true`, pass returned `next_offset` (`offset + len(results)` post-26 KiB budget trim) so no rows are skipped. |
 | `response_format` | enum | `'concise'` (default) or `'detailed'`. |
 
 Granular search: governor regulations about wastewater in DKI Jakarta.
@@ -67,6 +69,7 @@ Get compact context for a known Indonesian law and return force status, structur
 | `law` | integer \| string | **required** — Canonical `law_id` or a citation string accepted by `resolve_law`. |
 | `detail` | enum | `summary` (default), `outline`, or `relationships`; `outline` helps choose `read_law` selectors. |
 | `include_dismissed` | boolean | Include dismissed/rejected MK reviews in `detail='relationships'` (default `false`). |
+| `cursor` | string | Continuation cursor for `detail='outline'` (`ol:<line_idx>`) or `detail='relationships'` (`rel:a<N>,c<N>,r<N>[,pc<N>,pb<N>]`, bounded `0`–`200`). |
 | `response_format` | enum | `'concise'` (default) or `'detailed'`. |
 
 ~2KB orientation: status, structure counts, top-level outline.
@@ -88,11 +91,11 @@ Read full text of a known Indonesian law by selector, returning matching Pasal/B
 | Parameter | Type | Notes |
 |---|---|---|
 | `law` | integer \| string | **required** — Canonical `law_id`, citation string, or MK perkara number (e.g. `'82/PUU-XI/2013'`). |
-| `selector` | string | **required** — Selector string: `all`, `pasal 27`, `pasal 27-30`, comma-separated ranges, `bab III`, `bab V-VII`, `pasal 2 > pasal 8`, `menimbang`, `mengingat`, `penjelasan umum`, `penjelasan pasal 5`, `lampiran`, `lampiran I`, `amar`, `pertimbangan`; comma lists take at most 6 items. Source-PDF selectors (`source find Pasal N`, `source search <term>`, `source pages X-Y`) read the official PDF when parsed text has a gap and cannot be mixed with the others. |
+| `selector` | string | **required** — Selector string: `all`, `pasal 27`, `pasal 27-30`, comma-separated ranges, `bab III`, `bab V-VII`, `pasal 2 > pasal 8`, `menimbang`, `mengingat`, `penjelasan umum`, `penjelasan pasal 5`, `lampiran`, `lampiran I`, `amar`, `pertimbangan`, `dissent`, `duduk perkara`, `find <term>` (paginated across up to 100 matching nodes via `fh:` cursors); comma lists take at most 6 items (omitted items return `remaining_selectors`). Source-PDF selectors (`source find Pasal N`, `source search <term>`, `source pages X-Y`) read the official PDF when parsed text has a gap and cannot be mixed with the others. |
 | `max_chars` | integer | Maximum aggregate characters. Default `30000`; server clamp `1000`–`100000` (serialized JSON capped at 26 KiB). |
-| `cursor` | string | Compact stateless cursor (≤ 24 chars) from a prior truncated response. |
+| `cursor` | string | Compact stateless cursor from a prior truncated response (aligned to the exact post-trim cut point in both JSON and `markdown` modes). |
 | `versi` | enum | `asli` (default) = indexed original text; `terkini` = published consolidation (gracefully falls back to `asli` with `versi_fallback_note` if unavailable). |
-| `include_penjelasan` | boolean | Also return matching `penjelasan_pasal` sections for requested Pasals (default `false`). |
+| `include_penjelasan` | boolean | Also return matching `penjelasan_pasal` sections for requested Pasals (default `false`; emits `penjelasan_truncated` + `penjelasan_hint` if capped). |
 | `include_cross_refs` | boolean | Include resolved Pasal cross-references (default `false`). |
 | `include_law_metadata` | boolean | Include full law header block (default `true`; set `false` on repeat reads of the same law). |
 | `response_format` | enum | `'concise'` (default), `'detailed'`, or `'markdown'` (compact prose). |
@@ -135,6 +138,7 @@ Search Indonesian Constitutional Court (Mahkamah Konstitusi / MK, default) and o
 | `has_dissent` | boolean | True for decisions with dissenting opinion; false for decisions without dissent. |
 | `judge` | string | Constitutional justice name matched through curated aliases. |
 | `limit` | integer | Maximum results. Default `20`; server clamp `1`–`50` (serialized JSON capped at 26 KiB). |
+| `offset` | integer | Pagination offset (`0`–`200`). When `has_more=true`, pass returned `next_offset` (`offset + len(results)` post-26 KiB budget trim) so no decisions are skipped. |
 | `response_format` | enum | `'concise'` (default) or `'detailed'`. |
 
 Judicial-review decisions touching the Manpower Law.
@@ -161,6 +165,15 @@ Failed-search reports feed the search regression suite.
 ```json
 {"report_type": "search_failure", "description": "cari 'baku mutu udara jakarta'", "citation": "Kepgub DKI 551/2001"}
 ```
+
+## Resources
+
+In addition to the six tools, the server exposes read-only MCP resources (`0 B` tool-surface overhead):
+
+- `pasal://guides/research-workflow` — Recommended multi-step Indonesian legal research workflow.
+- `pasal://tax/rates/{region}` — Verified quote-grounded regional tax & levy schedules (`regional_tax_facts`, `gate_failed=false`; full rates for Pro, counts preview for Free). Returns `available_filters` and `next_uri` when truncated.
+- `pasal://tax/rates/{region}/{filter}` — Filtered and paginated regional tax/levy drill-down supporting `tax`, `levy`, `jasa_umum`, `jasa_usaha`, `perizinan_tertentu`, normalized `tax_type` tokens (e.g. `PBJT`, `PBB_P2`, `BPHTB`), bounded `page-1`–`page-5` (50 rows/page), and `<filter>:page-<1..5>` (e.g. `levy:page-2`).
+- `pasal://tax-intelligence/*` — Curated read-only Indonesian tax intelligence references (`overview`, `provinces`, `districts`, `national`, `perbup-njkp`, `kmk-rates`, `p3b`, `anomalies`).
 
 ## Legacy tools (retired)
 

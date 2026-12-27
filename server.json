@@ -3,7 +3,7 @@
   "name": "io.github.Aturio/pasal-id-mcp",
   "title": "Pasal.id \u2014 Indonesian Law",
   "description": "Search Indonesian laws, resolve citations, read articles, and find MK and MA court decisions.",
-  "version": "2.2.0",
+  "version": "2.3.0",
   "repository": {
     "url": "https://github.com/Aturio/pasal-id-mcp",
     "source": "github"

@@ -34,16 +34,16 @@
   "tools": [
     {
       "name": "search_legal",
-      "description": "Search Indonesian legislation full text with validated filters, returning ranked law/Pasal snippets. Use 2-8 Indonesian legal terms (no boolean AND/OR/NOT). Pass law or law_id to search inside one law.",
+      "description": "Search Indonesian legislation full text with filters, returning ranked law/Pasal snippets. Use 2-8 Indonesian terms (no AND/OR/NOT); pass law/law_id for within-law search.",
       "inputSchema": {
         "additionalProperties": false,
         "properties": {
           "query": {
-            "description": "2-8 Indonesian legal keywords (e.g. 'pesangon pekerja kontrak').",
+            "description": "2-8 Indonesian legal keywords, e.g. 'pesangon pekerja kontrak'.",
             "type": "string"
           },
           "law_id": {
-            "description": "Optional law_id for within-law search (disallows other filters).",
+            "description": "Within-law law_id (disallows other filters).",
             "type": "integer"
           },
           "law": {
@@ -55,7 +55,7 @@
                 "type": "string"
               }
             ],
-            "description": "Optional law_id or citation for within-law search, e.g. 'UU 40/2007'."
+            "description": "Within-law law_id or citation, e.g. 'UU 40/2007'."
           },
           "regulation_types": {
             "description": "Regulation types, e.g. ['UU', 'PP'].",
@@ -90,11 +90,15 @@
             "type": "array"
           },
           "issuing_body": {
-            "description": "Issuing body filter, e.g. DPR, OJK.",
+            "description": "Issuing body, e.g. DPR, OJK.",
             "type": "string"
           },
           "region": {
-            "description": "Region for local rules (Perda/Pergub/Perbup), e.g. 'DKI Jakarta'.",
+            "description": "Local region (Perda/Pergub/Perbup), e.g. 'DKI Jakarta'.",
+            "type": "string"
+          },
+          "topic": {
+            "description": "Pro: official topic slug, e.g. 'pajak_daerah'.",
             "type": "string"
           },
           "limit": {
@@ -104,9 +108,16 @@
             "minimum": 1,
             "type": "integer"
           },
+          "offset": {
+            "default": 0,
+            "description": "Pagination offset (0-200).",
+            "maximum": 200,
+            "minimum": 0,
+            "type": "integer"
+          },
           "response_format": {
             "default": "concise",
-            "description": "'concise' (default) or 'detailed'.",
+            "description": "Response detail.",
             "enum": [
               "concise",
               "detailed"
@@ -129,28 +140,28 @@
     },
     {
       "name": "resolve_law",
-      "description": "Resolve Indonesian law citation(s), title, shorthand, or pasal.id URL to canonical law_id(s), status, and source links. Supports single reference or batch references (max 10).",
+      "description": "Resolve Indonesian law citation, title, shorthand, or pasal.id URL to canonical law_id, status, and source links (single or batch <=10).",
       "inputSchema": {
         "additionalProperties": false,
         "properties": {
           "reference": {
-            "description": "Single citation, title, shorthand, or pasal.id URL, e.g. 'UU 27/2022'.",
+            "description": "Citation, title, shorthand, or pasal.id URL, e.g. 'UU 27/2022'.",
             "type": "string"
           },
           "references": {
-            "description": "Batch citations to resolve in one call (max 10).",
+            "description": "Batch citations (max 10).",
             "items": {
               "type": "string"
             },
             "type": "array"
           },
           "region": {
-            "description": "Optional region hint, e.g. 'DKI Jakarta'.",
+            "description": "Region hint, e.g. 'DKI Jakarta'.",
             "type": "string"
           },
           "response_format": {
             "default": "concise",
-            "description": "'concise' (default) or 'detailed'.",
+            "description": "Response detail.",
             "enum": [
               "concise",
               "detailed"
@@ -171,7 +182,7 @@
     },
     {
       "name": "get_law_context",
-      "description": "Get status, structure outline, or amendment/MK relationships for a known Indonesian law. Use detail='summary' (force status + top 25 BABs), 'outline' (BAB/Bagian map for read_law), or 'relationships' (amendments + granted MK reviews first; set include_dismissed=true for dismissed MK cases).",
+      "description": "Get status, outline, or amendment/MK relationships for a known Indonesian law. detail: 'summary' (force status + top 25 BABs), 'outline' (BAB/Bagian map for read_law), or 'relationships' (amendments + granted MK rulings first).",
       "inputSchema": {
         "additionalProperties": false,
         "properties": {
@@ -188,7 +199,7 @@
           },
           "detail": {
             "default": "summary",
-            "description": "'summary', 'outline', or 'relationships'.",
+            "description": "Context section.",
             "enum": [
               "summary",
               "outline",
@@ -198,12 +209,16 @@
           },
           "include_dismissed": {
             "default": false,
-            "description": "Include dismissed/rejected MK rulings in detail='relationships' (default false).",
+            "description": "Include dismissed/rejected MK rulings in 'relationships'.",
             "type": "boolean"
+          },
+          "cursor": {
+            "description": "Cursor for outline/relationships.",
+            "type": "string"
           },
           "response_format": {
             "default": "concise",
-            "description": "'concise' (default) or 'detailed'.",
+            "description": "Response detail.",
             "enum": [
               "concise",
               "detailed"
@@ -226,7 +241,7 @@
     },
     {
       "name": "read_law",
-      "description": "Read verbatim law or MK ruling text by selector (<=26 KB, short cursors). Selectors: 'pasal 27', 'pasal 27-30', 'bab III', 'pasal 2 > pasal 8', 'menimbang', 'penjelasan pasal 5', 'lampiran [I]', 'all', comma lists, MK ('amar', 'pertimbangan'), PDF ('source find/search/pages'). Use include_penjelasan=true for Pasal+Penjelasan in 1 call; include_law_metadata=false on repeat reads.",
+      "description": "Read verbatim law or MK ruling text by selector (<=26 KB, short cursors). Use include_penjelasan=true for Pasal+Penjelasan in 1 call and include_law_metadata=false on repeat reads.",
       "inputSchema": {
         "additionalProperties": false,
         "properties": {
@@ -239,24 +254,24 @@
                 "type": "string"
               }
             ],
-            "description": "law_id, citation, or MK perkara number, e.g. 16, 'UU 27/2022', or '82/PUU-XI/2013'."
+            "description": "law_id, citation, or MK perkara, e.g. 16, 'UU 27/2022', '82/PUU-XI/2013'."
           },
           "selector": {
-            "description": "Selector: pasal 27, pasal 27-30, bab III, bab V-VII, pasal 2 > pasal 8, menimbang, penjelasan pasal 5, lampiran I, amar, pertimbangan, all, or comma list (<=6 tree items, no source mix).",
+            "description": "pasal 27, pasal 27-30, bab III/V-VII, pasal 2 > pasal 8, menimbang, penjelasan pasal 5, lampiran [I], MK (amar, pertimbangan), all, PDF (source find/search/pages), or comma list (<=6 tree items, no source mix).",
             "type": "string"
           },
           "max_chars": {
             "default": 30000,
-            "description": "Max chars (default 30000, min 1000, cap 100000; wire capped at 26 KB).",
+            "description": "Max chars (1000-100000; wire cap 26 KB).",
             "type": "integer"
           },
           "cursor": {
-            "description": "Short cursor from a prior truncated response.",
+            "description": "Cursor from a truncated response.",
             "type": "string"
           },
           "versi": {
             "default": "asli",
-            "description": "'asli' (default) or 'terkini' (when law.consolidation.available is true).",
+            "description": "'asli' (default) or 'terkini' (law.consolidation.available; most laws need Pasal.id Pro).",
             "enum": [
               "asli",
               "terkini"
@@ -265,22 +280,22 @@
           },
           "include_penjelasan": {
             "default": false,
-            "description": "Also return matching penjelasan_pasal sections for requested Pasals (default false).",
+            "description": "Include matching penjelasan_pasal for requested Pasals.",
             "type": "boolean"
           },
           "include_cross_refs": {
             "default": false,
-            "description": "Include resolved pasal cross-references (default false).",
+            "description": "Include resolved Pasal cross-references.",
             "type": "boolean"
           },
           "include_law_metadata": {
             "default": true,
-            "description": "Include full law header block (default true; set false on repeat reads of same law).",
+            "description": "Include law header (set false on repeat reads).",
             "type": "boolean"
           },
           "response_format": {
             "default": "concise",
-            "description": "'concise' (default), 'detailed', or 'markdown' (compact prose).",
+            "description": "Output format ('markdown'=compact prose).",
             "enum": [
               "concise",
               "detailed",
@@ -349,7 +364,7 @@
             "type": "string"
           },
           "year": {
-            "description": "Registration or decision year (matches either).",
+            "description": "Registration or decision year.",
             "type": "integer"
           },
           "jenis_pengujian": {
@@ -361,7 +376,7 @@
             "type": "string"
           },
           "has_dissent": {
-            "description": "Filter by dissenting opinion presence.",
+            "description": "Has dissenting opinion.",
             "type": "boolean"
           },
           "judge": {
@@ -370,12 +385,19 @@
           },
           "limit": {
             "default": 20,
-            "description": "Max results (1-50, default 20).",
+            "description": "Max results (1-50).",
+            "type": "integer"
+          },
+          "offset": {
+            "default": 0,
+            "description": "Pagination offset (0-200).",
+            "maximum": 200,
+            "minimum": 0,
             "type": "integer"
           },
           "response_format": {
             "default": "concise",
-            "description": "'concise' (default) or 'detailed'.",
+            "description": "Response detail.",
             "enum": [
               "concise",
               "detailed"
@@ -396,7 +418,7 @@
     },
     {
       "name": "report_issue",
-      "description": "Report a real Pasal.id corpus or parser defect (garbled OCR, missing law/Pasal, wrong text, broken link, outdated status, or search_failure for a known expected law). Do not call on ordinary zero-result searches.",
+      "description": "Report a Pasal.id corpus/parser defect (OCR, missing law/Pasal, wrong text, broken link, outdated status, or expected-law search_failure). Do not call on ordinary zero-result searches.",
       "inputSchema": {
         "additionalProperties": false,
         "properties": {
@@ -415,7 +437,7 @@
             "type": "string"
           },
           "description": {
-            "description": "What is wrong or expected (max 2000 chars); include failed query for search_failure.",
+            "description": "Issue details (<=2000 chars); include failed query for search_failure.",
             "type": "string"
           },
           "law_id": {
@@ -425,15 +447,15 @@
             "type": "integer"
           },
           "citation": {
-            "description": "Law citation (e.g. 'UU 27/2022') or official source URL (https://...).",
+            "description": "Citation (e.g. 'UU 27/2022') or official source URL (https://...).",
             "type": "string"
           },
           "pasal": {
-            "description": "Affected Pasal number if relevant, e.g. '65'.",
+            "description": "Affected Pasal, e.g. '65'.",
             "type": "string"
           },
           "suggested_fix": {
-            "description": "Proposed corrected text (required for ocr_correction).",
+            "description": "Corrected text (required for ocr_correction).",
             "type": "string"
           }
         },
@@ -463,7 +485,7 @@
       "name": "tax_intelligence_overview",
       "title": "Ringkasan Cakupan Tax Intelligence Indonesia (Scoped Beta)",
       "uri": "pasal://tax-intelligence/overview",
-      "description": "Ringkasan read-only cakupan formalisasi pajak Indonesia (25 domain, 38 provinsi, 405 Kab/Kota terverifikasi + 6 DKI = 411/514, 225 all-4, 534 Perbup/Perwali NJKP [58 terhubung PBB-P2], 15 rumpun pajak pusat, 70 mitra P3B aktif terverifikasi, 68 anomali, 1.277 tautan / 1.243 URL Pasal.id terverifikasi; status PUBLIC_SCOPED_BETA) tanpa perhitungan pajak otomatis.",
+      "description": "Ringkasan read-only cakupan formalisasi pajak Indonesia (25 domain, 38 provinsi, 406 Kab/Kota terverifikasi + 6 DKI = 412/514, 226 all-4, 539 Perbup/Perwali NJKP [57 terhubung PBB-P2], 15 rumpun pajak pusat, 70 mitra P3B aktif terverifikasi, 68 anomali, 1.292 tautan / 1.243 URL Pasal.id terverifikasi; status PUBLIC_SCOPED_BETA) tanpa perhitungan pajak otomatis.",
       "mimeType": "application/json"
     },
     {
@@ -484,28 +506,28 @@
       "name": "verified_tax_provinces",
       "title": "Indeks Jadwal Pajak Daerah 38 Provinsi Terverifikasi (Scoped Beta)",
       "uri": "pasal://tax-intelligence/provinces",
-      "description": "Indeks read-only jadwal 7 pajak provinsi UU 1/2022 HKPD lintas 38 provinsi (35 terverifikasi PDF resmi + 3 enacted-but-offline, 163 Pergub pelaksana), tanpa perhitungan pajak otomatis.",
+      "description": "Indeks read-only jadwal 7 pajak provinsi UU 1/2022 HKPD lintas 38 provinsi (35 terverifikasi PDF resmi + 3 enacted-but-offline, 168 Pergub pelaksana), tanpa perhitungan pajak otomatis.",
       "mimeType": "application/json"
     },
     {
       "name": "verified_tax_national",
       "title": "Jadwal & Linimasa 15 Rumpun Pajak Pusat Terverifikasi (Scoped Beta)",
       "uri": "pasal://tax-intelligence/national",
-      "description": "Jadwal read-only dan linimasa tanggal berlaku 15 rumpun pajak pemerintah pusat (PPN v4, PPh v5, Pajak Karbon, PBB-P3, Bea Meterai v2, PPnBM v3, Cukai, Kepabeanan v3, KUP v4, BPJS/Tapera v1, Pillar Two/GloBE v1, Insentif Pajak v1, PPh Akuntan PMK 141/72/172/18 v1, Sengketa Pajak UU 14/2002 v1, PPh 21 Bukan Pegawai PMK 168/2023 v1).",
+      "description": "Jadwal read-only dan linimasa tanggal berlaku 15 rumpun pajak pemerintah pusat (PPN v4, PPh v6, Pajak Karbon, PBB-P3, Bea Meterai v2, PPnBM v3, Cukai, Kepabeanan v4, KUP v4, BPJS/Tapera v1, Pillar Two/GloBE v1, Insentif Pajak v1, PPh Akuntan PMK 141/72/172/18 v1, Sengketa Pajak UU 14/2002 v1, PPh 21 Bukan Pegawai PMK 168/2023 v1).",
       "mimeType": "application/json"
     },
     {
       "name": "verified_tax_districts",
       "title": "Indeks Jadwal Pajak Daerah 514 Kabupaten/Kota HKPD (Scoped Beta)",
       "uri": "pasal://tax-intelligence/districts",
-      "description": "Ringkasan read-only denominator penuh 514 Kab/Kota (431 terkompilasi, 405 otonom terverifikasi + 6 DKI = 411/514, 225 all-4, 276 era perubahan multi-era, omzet harian PBJT, 58 NJKP Perbup terhubung PBB-P2, 8 daerah uji buta #862 dikecualikan) dengan panduan pencarian.",
+      "description": "Ringkasan read-only denominator penuh 514 Kab/Kota (431 terkompilasi, 406 otonom terverifikasi + 6 DKI = 412/514, 226 all-4, 283 era perubahan multi-era, omzet harian PBJT, 57 NJKP Perbup terhubung PBB-P2, 8 daerah uji buta #862 dikecualikan) dengan panduan pencarian.",
       "mimeType": "application/json"
     },
     {
       "name": "verified_tax_perbup_njkp",
       "title": "Katalog Perbup/Perwali NJKP PBB-P2 Kabupaten/Kota (Scoped Beta)",
       "uri": "pasal://tax-intelligence/perbup-njkp",
-      "description": "Indeks read-only 534 PDF Perbup/Perwali pelaksana PBB-P2 lintas 279 Kab/Kota (100 daerah NJKP terverifikasi: 40 flat, 38 berjenjang, 22 sub-tarif pangan; 58 terhubung PBB-P2, 98 anomali, 480 tautan Pasal.id terverifikasi).",
+      "description": "Indeks read-only 539 PDF Perbup/Perwali pelaksana PBB-P2 lintas 280 Kab/Kota (101 daerah NJKP terverifikasi: 40 flat, 39 berjenjang, 22 sub-tarif pangan; 57 terhubung PBB-P2, 120 anomali, 480 tautan Pasal.id terverifikasi).",
       "mimeType": "application/json"
     },
     {
@@ -526,7 +548,7 @@
       "name": "ember_tax_retribusi",
       "title": "Pratinjau Retribusi Daerah HKPD (Ember Unverified, QUALITY_HOLD)",
       "uri": "pasal://tax/retribusi",
-      "description": "Pratinjau read-only ekstraksi Ember (ember_extracted_unverified, kalibrasi tertunda, tanpa klaim perhitungan) atas 98.254 fakta retribusi daerah lintas 461 yurisdiksi (4 kelompok retribusi; 8 daerah uji buta #862 dikecualikan).",
+      "description": "Pratinjau read-only ekstraksi Ember (ember_extracted_unverified, kalibrasi tertunda, tanpa klaim perhitungan) atas 98.254 fakta retribusi daerah lintas 461 yurisdiksi (4 kelompok retribusi; 8 daerah uji buta #862 dikecualikan). Untuk tarif pajak & retribusi langsung per daerah (Pro), baca pasal://tax/rates/{region}.",
       "mimeType": "application/json"
     },
     {
@@ -547,7 +569,7 @@
       "name": "kuhp_intelligence_overview",
       "title": "Ringkasan Verifikasi Formal KUHP 2023 & UU 1/2026 (Pratinjau Riset Non-Mengikat)",
       "uri": "pasal://kuhp/overview",
-      "description": "Ringkasan read-only verifikasi formal KUHP Baru (UU 1/2023 jo. UU 1/2026) pada tangga Bommarito L0–L4: 4 UU terverifikasi (623 pasal hidup), 10 teorema L3 + 5 atestasi struktural L1 Lean 4.36.0 (0 aksioma kustom), 6 kueri SMT-LIB2, 15/15 gerbang keterlacakan, 53 putusan PUU MK (3 mengubah norma Agu 2026), 187 UU sektoral disesuaikan & 7 lead indeks Perda 2026 (L1) yang belum diverifikasi PDF resmi, serta 7 batas abstensi L4; pratinjau riset non-mengikat (public_release=false).",
+      "description": "Ringkasan read-only verifikasi formal KUHP Baru (UU 1/2023 jo. UU 1/2026) pada tangga Bommarito L0\u2013L4: 4 UU terverifikasi (623 pasal hidup), 10 teorema L3 + 5 atestasi struktural L1 Lean 4.36.0 (0 aksioma kustom), 6 kueri SMT-LIB2, 15/15 gerbang keterlacakan, 53 putusan PUU MK (3 mengubah norma Agu 2026), 187 UU sektoral disesuaikan & 7 lead indeks Perda 2026 (L1) yang belum diverifikasi PDF resmi, serta 7 batas abstensi L4; pratinjau riset non-mengikat (public_release=false).",
       "mimeType": "application/json"
     },
     {
