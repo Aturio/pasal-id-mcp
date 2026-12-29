@@ -112,7 +112,7 @@ These commands require the marketplace files to be published on `main`. Follow t
 
 ## Available tools
 
-The live v2 interface provides **six research and feedback tools** (`ping` is hidden from discovery; health probes use `GET /healthz`). Directories should discover six tools after authenticating.
+The live v2 interface provides **eight research and feedback tools** (`ping` is hidden from discovery; health probes use `GET /healthz`). Directories should discover eight tools after authenticating.
 
 | Tool | Use it to |
 |---|---|
@@ -120,7 +120,9 @@ The live v2 interface provides **six research and feedback tools** (`ping` is hi
 | `resolve_law` | Resolve one or more titles, citations, or abbreviations to canonical `law_id`s, or receive candidates when ambiguous. |
 | `get_law_context` | Check a law's summary, structure, legal status, and amendment or court-review relationships before reading. |
 | `read_law` | Read selected articles, multiple ranges, chapters, preambles, elucidation, or appendices using character budgets and compact continuation cursors. |
-| `search_court_decisions` | Search **Mahkamah Konstitusi** (MK, default) and opt-in **Mahkamah Agung** (`lane="ma"`) decisions by topic, reviewed law, case lane, outcome, year, dissent, or judge. |
+| `search_court_decisions` | Search **Mahkamah Konstitusi** (MK, default) and opt-in **Mahkamah Agung** (`lane="ma"`) decisions by topic, reviewed law, case lane, outcome, year, dissent, judge, affected article (`pasal_terkait`), ordering (`sort`: `newest` or `most_cited`), and Pro-only `doktrin_tag` and `ma_chamber` filters. |
+| `verify_legal_citations` | Extract and verify Indonesian statute and MK decision citations against Pasal.id metadata (force status, consolidation editions, and operative MK rulings). |
+| `lookup_tax_rate` | Query read-only Indonesian tax data (KMK Kurs Pajak, KMK Suku Bunga Acuan, P3B WHT, province/district PDRD, national schedules, anomalies, or coverage). |
 | `report_issue` | Submit a real data correction or failed-search report. This tool writes feedback; it is not a health probe. |
 
 When a law is named, use `resolve_law` → `get_law_context` → `read_law`. When the relevant law is unknown, start with `search_legal`. Reuse returned IDs, inspect diagnostics and recovery guidance, and cite the supplied reader and official-source links. Court search defaults to MK and supports opt-in Supreme Court (Mahkamah Agung) doctrinal card search with `lane="ma"`.

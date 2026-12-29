@@ -13,9 +13,9 @@
         ]
       }
     ],
-    "description": "Akses MCP terautentikasi ke peraturan perundang-undangan Indonesia dengan data terstruktur, sitasi yang dapat diperiksa, dan tautan sumber resmi. Cari 200.000+ peraturan, ambil teks Pasal yang tepat, dan verifikasi status perubahan atau pencabutan sebelum mengutip."
+    "description": "Akses MCP terautentikasi ke peraturan perundang-undangan Indonesia dengan data terstruktur, sitasi yang dapat diperiksa, dan tautan sumber resmi. Cari 275.000+ peraturan, ambil teks Pasal yang tepat, dan verifikasi status perubahan atau pencabutan sebelum mengutip."
   },
-  "instructions": "Pasal.id: Indonesian legal corpus (bukan nasihat hukum; verifikasi sumber resmi). Hierarchy: UUD>TAP_MPR>UU/PERPPU>PP>PERPRES>PERMEN/PERBAN>PERDA/PERGUB/PERBUP.\n- Known citation: read_law/get_law_context directly (citation/law_id); resolve_law if unsure.\n- Unknown: search_legal (2-8 Indonesian terms, no AND/OR/NOT), then law_id.\n- Cite 'Pasal X UU No. Y Tahun Z'. Flag source.verified=false, amendment_notice/amended_by/revoked_by, constitutional_court_rulings.\n- MK: search_court_decisions (affected_pasals, decision_kind, separate_opinions); PDF gaps: read_law 'source find Pasal N'/'source search <term>'/'source pages X-Y'.\n- Tax (pasal://tax-intelligence/*): read-only non-binding ref; fail-closed on unverified/expired KMK.",
+  "instructions": "Pasal.id: Indonesian legal corpus (bukan nasihat hukum; verifikasi sumber resmi). Hierarchy: UUD>TAP_MPR>UU/PERPPU>PP>PERPRES>PERMEN/PERBAN>PERDA/PERGUB/PERBUP.\n- Known citation: read_law/get_law_context directly (citation/law_id); resolve_law if unsure.\n- Unknown: search_legal (2-8 Indonesian terms, no AND/OR/NOT), then law_id.\n- Cite 'Pasal X UU No. Y Tahun Z'. Flag source.verified=false, amendment_notice/amended_by/revoked_by, constitutional_court_rulings.\n- MK: search_court_decisions (affected_pasals, decision_kind, separate_opinions); PDF gaps: read_law 'source find Pasal N'/'source search <term>'/'source pages X-Y'.\n- Tax: lookup_tax_rate (KMK/P3B/PDRD/national/anomalies) or pasal://tax-intelligence/*; read-only, fail-closed on expired KMK.",
   "authentication": {
     "required": true,
     "schemes": [
@@ -25,7 +25,11 @@
   },
   "pricing": {
     "model": "freemium",
-    "currency": "IDR",
+    "currency": "USD",
+    "supportedCurrencies": [
+      "USD",
+      "IDR"
+    ],
     "pricingUrl": "https://pasal.id/pricing.md",
     "pricingJsonUrl": "https://pasal.id/pricing.json",
     "plansUrl": "https://pasal.id/harga",
@@ -257,7 +261,7 @@
             "description": "law_id, citation, or MK perkara, e.g. 16, 'UU 27/2022', '82/PUU-XI/2013'."
           },
           "selector": {
-            "description": "pasal 27, pasal 27-30, bab III/V-VII, pasal 2 > pasal 8, menimbang, penjelasan pasal 5, lampiran [I], MK (amar, pertimbangan), all, PDF (source find/search/pages), or comma list (<=6 tree items, no source mix).",
+            "description": "'pasal 27', 'pasal 5 ayat (2)', 'pasal 27-30', 'bab III', 'bab V-VII', 'pasal 2 > pasal 8', 'menimbang', 'penjelasan pasal 5', 'lampiran I', 'all', 'find pajak', MK ('amar', 'pertimbangan'), PDF ('source find Pasal 5', 'source search pajak', 'source pages 1-3'), or comma list (<=6 tree items, no source mix).",
             "type": "string"
           },
           "max_chars": {
@@ -266,7 +270,7 @@
             "type": "integer"
           },
           "cursor": {
-            "description": "Cursor from a truncated response.",
+            "description": "Copy next_cursor unchanged with the same law, selector and versi.",
             "type": "string"
           },
           "versi": {
@@ -320,7 +324,7 @@
     },
     {
       "name": "search_court_decisions",
-      "description": "Search MK and MA (lane='ma') court decisions by reviewed_law, case number, topic, lane, amar, or year. Returns {results, total, reviewed_law?, notices?} with verdict_text and read_hint.",
+      "description": "Search MK decisions by default or MA with lane='ma'. Only MK supports reviewed_law, judge, jenis_pengujian and pasal_terkait. Pro-only filters: doktrin_tag and ma_chamber (MA only). Verdict excerpts and reading hints are optional.",
       "inputSchema": {
         "additionalProperties": false,
         "properties": {
@@ -337,7 +341,7 @@
                 "type": "string"
               }
             ],
-            "description": "Reviewed law_id or citation, e.g. 16, 'UU 13/2003', or 'UU PDP'."
+            "description": "MK only. Use a law_id or a citation such as 'UU 27/2022'."
           },
           "lane": {
             "description": "MK lane or 'ma'.",
@@ -383,6 +387,34 @@
             "description": "MK justice name (roster aliases).",
             "type": "string"
           },
+          "doktrin_tag": {
+            "description": "Pro only. Closed doctrine taxonomy slug (e.g. 'open_legal_policy', 'wanprestasi').",
+            "type": "string"
+          },
+          "ma_chamber": {
+            "description": "MA only (Pro). Judicial chamber filter.",
+            "enum": [
+              "perdata",
+              "pidana",
+              "tun_pajak",
+              "agama_syariah",
+              "hukum_acara"
+            ],
+            "type": "string"
+          },
+          "pasal_terkait": {
+            "description": "MK only. Filter by affected Pasal number (e.g. 'Pasal 156' or '28G').",
+            "type": "string"
+          },
+          "sort": {
+            "default": "newest",
+            "description": "Ordering: 'newest' (default) or 'most_cited' (MK only).",
+            "enum": [
+              "newest",
+              "most_cited"
+            ],
+            "type": "string"
+          },
           "limit": {
             "default": 20,
             "description": "Max results (1-50).",
@@ -408,7 +440,83 @@
         "type": "object",
         "required": []
       },
-      "title": "Search Constitutional Court Decisions",
+      "title": "Search Indonesian Court Decisions",
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "verify_legal_citations",
+      "description": "Extract and verify Indonesian statute and MK decision citations against Pasal.id metadata. Checks force status, consolidation editions, and operative MK rulings (including base-law propagations). Returns public status metadata only.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "citations": {
+            "description": "Explicit citation strings to verify (up to 25), e.g. ['Pasal 156 UU 13/2003', '168/PUU-XXI/2023'].",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "text": {
+            "description": "Indonesian legal prose (up to 10,000 chars) from which citations will be extracted and verified.",
+            "type": "string"
+          },
+          "limit": {
+            "default": 25,
+            "description": "Max unique citations to verify (1-25).",
+            "type": "integer"
+          }
+        },
+        "type": "object",
+        "required": []
+      },
+      "title": "Verify Indonesian Legal Citations",
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "lookup_tax_rate",
+      "description": "Look up read-only Indonesian tax data: KMK Kurs Pajak, KMK Suku Bunga Acuan, P3B WHT, province PDRD, district PBJT/BPHTB/PBB-P2, national schedules, anomalies, or coverage.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "kind": {
+            "description": "Tax schedule domain to query.",
+            "enum": [
+              "kmk_kurs",
+              "kmk_suku_bunga",
+              "p3b",
+              "province",
+              "district",
+              "national",
+              "anomaly",
+              "coverage"
+            ],
+            "type": "string"
+          },
+          "query": {
+            "description": "Optional filter (e.g. 'USD', 'JPY', 'SG', '31', '35.78', 'pph23', 'F-01').",
+            "type": "string"
+          },
+          "effective_date": {
+            "description": "Optional ISO date YYYY-MM-DD (defaults to today WIB for KMK kinds).",
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind"
+        ],
+        "type": "object"
+      },
+      "title": "Lookup Tax Rate",
       "annotations": {
         "readOnlyHint": true,
         "destructiveHint": false,
@@ -485,7 +593,7 @@
       "name": "tax_intelligence_overview",
       "title": "Ringkasan Cakupan Tax Intelligence Indonesia (Scoped Beta)",
       "uri": "pasal://tax-intelligence/overview",
-      "description": "Ringkasan read-only cakupan formalisasi pajak Indonesia (25 domain, 38 provinsi, 406 Kab/Kota terverifikasi + 6 DKI = 412/514, 226 all-4, 539 Perbup/Perwali NJKP [57 terhubung PBB-P2], 15 rumpun pajak pusat, 70 mitra P3B aktif terverifikasi, 68 anomali, 1.292 tautan / 1.243 URL Pasal.id terverifikasi; status PUBLIC_SCOPED_BETA) tanpa perhitungan pajak otomatis.",
+      "description": "Ringkasan read-only cakupan formalisasi pajak Indonesia (25 domain, 38 provinsi, 406 Kab/Kota terverifikasi + 6 DKI = 412/514, 226 all-4, 539 Perbup/Perwali NJKP [57 terhubung PBB-P2], 15 rumpun pajak pusat, 70 mitra P3B aktif terverifikasi, 68 anomali, 1.294 tautan / 1.293 URL Pasal.id terverifikasi; status PUBLIC_SCOPED_BETA) tanpa perhitungan pajak otomatis.",
       "mimeType": "application/json"
     },
     {
@@ -569,7 +677,7 @@
       "name": "kuhp_intelligence_overview",
       "title": "Ringkasan Verifikasi Formal KUHP 2023 & UU 1/2026 (Pratinjau Riset Non-Mengikat)",
       "uri": "pasal://kuhp/overview",
-      "description": "Ringkasan read-only verifikasi formal KUHP Baru (UU 1/2023 jo. UU 1/2026) pada tangga Bommarito L0\u2013L4: 4 UU terverifikasi (623 pasal hidup), 10 teorema L3 + 5 atestasi struktural L1 Lean 4.36.0 (0 aksioma kustom), 6 kueri SMT-LIB2, 15/15 gerbang keterlacakan, 53 putusan PUU MK (3 mengubah norma Agu 2026), 187 UU sektoral disesuaikan & 7 lead indeks Perda 2026 (L1) yang belum diverifikasi PDF resmi, serta 7 batas abstensi L4; pratinjau riset non-mengikat (public_release=false).",
+      "description": "Ringkasan read-only verifikasi formal KUHP Baru (UU 1/2023 jo. UU 1/2026) pada tangga Bommarito L0–L4: 4 UU terverifikasi (623 pasal hidup), 10 teorema L3 + 5 atestasi struktural L1 Lean 4.36.0 (0 aksioma kustom), 6 kueri SMT-LIB2, 15/15 gerbang keterlacakan, 53 putusan PUU MK (3 mengubah norma Agu 2026), 187 UU sektoral disesuaikan & 7 lead indeks Perda 2026 (L1) yang belum diverifikasi PDF resmi, serta 7 batas abstensi L4; pratinjau riset non-mengikat (public_release=false).",
       "mimeType": "application/json"
     },
     {
