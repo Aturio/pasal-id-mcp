@@ -1,7 +1,7 @@
 interface:
-  display_name: "Research Indonesian legislation"
-  short_description: "Build a memo from provisions actually read"
-  default_prompt: "Use $research-indonesian-law to research Indonesian legislation for my topic with citations and coverage limits."
+  display_name: "Cari dasar hukum"
+  short_description: "Temukan peraturan dan pasal yang relevan dengan topik Anda"
+  default_prompt: "Gunakan $research-indonesian-law untuk mencari aturan kerja lembur di Indonesia. Sertakan bunyi pasal, tautan sumber, dan batas cakupannya."
 dependencies:
   tools:
     - type: "mcp"

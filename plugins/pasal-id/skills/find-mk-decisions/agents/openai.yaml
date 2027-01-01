@@ -1,7 +1,7 @@
 interface:
-  display_name: "Find Constitutional Court cases"
-  short_description: "Discover MK cases with metadata and links"
-  default_prompt: "Use $find-mk-decisions to find MK cases reviewing UU 13 Tahun 2003 with dates, outcomes and links."
+  display_name: "Cari putusan MK"
+  short_description: "Temukan nomor perkara, tanggal, hasil, dan tautan putusan MK"
+  default_prompt: "Gunakan $find-mk-decisions untuk mencari putusan MK yang menguji UU 13 Tahun 2003. Sertakan tanggal, hasil, dan tautannya."
 dependencies:
   tools:
     - type: "mcp"

@@ -11,7 +11,7 @@ After installing or updating, inspect the host's connection/tool inventory: plug
 | Verify an Indonesian law citation | Exact retrieved Pasal text, comparison, pinpoint and link | Missing/suppressed text cannot certify a quote |
 | Research Indonesian law | A concise memo from provisions actually read | Keyword discovery and bounded corpus coverage |
 | Check law status and amendments | Recorded relationship evidence and focused text comparison | No complete historical consolidation |
-| Find MK decisions | Case identities, dates/outcomes, doctrinal cards, MK section text, and reader links | Distinguish metadata/doctrinal summaries from verbatim judgments; verify unparsed cases via source link |
+| Find MK decisions | Case identities, recorded dates/outcomes and reader links | Metadata discovery; no MA corpus or full MK reasoning |
 
 The plugin does not submit feedback as a research side effect. A user-requested report is a separate write, limited to a diagnosed problem and necessary nonsensitive detail.
 
@@ -21,7 +21,7 @@ From `plugins/pasal-id/` in a source checkout, use the builder's pinned dependen
 
 ```bash
 uv run build_release.py
-uv run build_release.py --output /tmp/pasal-id-0.1.7.zip
+uv run build_release.py --output /tmp/pasal-id-0.1.9.zip
 ```
 
 The source builder declares pinned PEP 723 dependencies. The validator uses vendored Agent Plugins 1.0.0 schemas offline, then checks the OpenAI listing, exact review-case counts, local references, SVG dimensions, dependency consistency, path safety and the allowlisted runtime contents. ZIP members are sorted, uncompressed and have fixed metadata; identical source produces identical bytes and an adjacent SHA-256 file. Maintainers in the implementation repository also run `uv run --project apps/mcp-server pytest apps/mcp-server/test_plugin_package.py -q` from its root to check the package against the server's actual tool signatures.
@@ -64,6 +64,10 @@ Hosted tools and server implementations remain live while metadata is reviewed. 
 
 This package preserves the repository's AGPL-3.0 license; see `LICENSE`.
 
-Version 0.1.7 improves regional regulation discovery by inspecting broader result windows, checking candidate titles against the question's subject, and refining the topic and regulation type before drawing conclusions from incidental hits. It retains version 0.1.6's evidence-first provision reading and bounded archived-PDF recovery for specific extraction gaps. `source find Pasal 65` locates source headings; `source pages 29` reads up to five one-based physical pages. Stored node page positions remain unverified hints, and source extraction does not establish complete consolidation or current legal force. Unsupported MA/full-judgment capabilities are explained before case clarification. This package requires its compatible hosted MCP deployment and a new package review; the active 0.1.5 submission remains separate.
+## Version 0.1.9
 
-The accessible walkthrough remains the eight actual dedicated-reviewer Codex CLI cases recorded with version 0.1.4. Its host/model provenance, source-quality caveats and failed supporting search are disclosed. It does not demonstrate the new source selectors or establish directory approval.
+Preserves the Indonesian listing, starter prompts, `en-US` translation metadata, and Indonesian skill cards published in 0.1.8 while aligning the package with all 8 tools served at `https://mcp.pasal.id/mcp/openai` (`verify_legal_citations` and read-only `lookup_tax_rate` alongside the six research tools). Updates `verify-indonesian-law-citation` to call `verify_legal_citations` first for multi-citation or draft prose checks, reusing returned `law_id`s before reading exact wording with `read_law`.
+
+Earlier 0.1.8 changes already live on the endpoint include compacted batch verification payloads under the 26 KiB wire budget and removal of the slow default search filter regression. Retains version 0.1.7's regional regulation discovery checks and version 0.1.6's bounded archived-PDF recovery (`source find Pasal 65`, `source pages 29`). Stored node page positions remain unverified hints, and source extraction does not establish complete consolidation or current legal force. Unsupported MA/full-judgment and automated tax-calculation capabilities remain explicitly out of scope.
+
+The accessible walkthrough remains the eight actual dedicated-reviewer Codex CLI cases recorded with version 0.1.4. Its host/model provenance, source-quality caveats and failed supporting search are disclosed. It does not demonstrate the new source selectors, `verify_legal_citations`, `lookup_tax_rate`, or establish directory approval for 0.1.9.

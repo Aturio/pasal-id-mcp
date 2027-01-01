@@ -1,7 +1,7 @@
 interface:
-  display_name: "Trace status and amendments"
-  short_description: "Compare recorded changes with source text"
-  default_prompt: "Use $check-law-status-and-amendments to trace recorded changes to UU ITE and compare the provisions available."
+  display_name: "Telusuri perubahan peraturan"
+  short_description: "Cek status, perubahan, dan pencabutan peraturan"
+  default_prompt: "Gunakan $check-law-status-and-amendments untuk menelusuri perubahan UU ITE dan membandingkan bunyi pasal yang tersedia."
 dependencies:
   tools:
     - type: "mcp"

@@ -12,7 +12,7 @@ The public **Pasal.id - Hukum Indonesia** listing (`v0.1.5`) is live in the [off
 
 Availability depends on your ChatGPT account plan and workspace policy. Plain MCP setup in ChatGPT Developer mode alone does not install the four plugin workflows.
 
-## Codex CLI (optional GitHub marketplace, v0.1.7)
+## Codex CLI (optional GitHub marketplace, v0.1.9)
 
 These commands were checked against Codex CLI 0.156.0. If `codex plugin --help` does not expose them, update your supported client or use its Plugins interface.
 
@@ -35,7 +35,7 @@ codex mcp login pasal-id-plugin --oauth-client-registration dcr \
 
 This tested command pins login to the plugin endpoint for that invocation without registering a persistent standalone MCP entry. Later checks on Codex CLI 0.156.0 also confirmed that `codex mcp get pasal-id-plugin --json` resolves the installed plugin's server without that URL override; the override is not a general requirement for plugin visibility. OAuth credentials use Codex's normal credential handling, and the `dcr` strategy was verified with Pasal.id's authorization server. Sign in through the browser; do not paste tokens or callback URLs into a conversation or public issue.
 
-Start a new Codex session. Confirm the installed plugin, four skills and its `pasal-id-plugin` connection. Inspect the session's MCP tools or connection details; the plugin should expose `resolve_law`, `search_legal`, `get_law_context`, `read_law`, `search_court_decisions` and `report_issue`. It does not expose `ping`. A missing connection or an unsuccessful login is a setup problem, not evidence that a law is absent.
+Start a new Codex session. Confirm the installed plugin, four skills and its `pasal-id-plugin` connection. Inspect the session's MCP tools or connection details; the plugin should expose `resolve_law`, `search_legal`, `get_law_context`, `read_law`, `search_court_decisions`, `verify_legal_citations`, `lookup_tax_rate`, and `report_issue`. It does not expose `ping`. A missing connection or an unsuccessful login is a setup problem, not evidence that a law is absent.
 
 Try asking: “Use Pasal.id to verify Pasal 65 of UU 27 Tahun 2022; quote only retrieved text and give its source link.” Check that calls use the plugin connection and preserve missing-text and status caveats. Do not submit feedback as a test side effect.
 
@@ -43,11 +43,11 @@ Try asking: “Use Pasal.id to verify Pasal 65 of UU 27 Tahun 2022; quote only r
 
 Register the marketplace with the CLI commands above. Restart the desktop app if its plugin sources have not refreshed, open **Plugins**, choose the **Pasal.id** marketplace, and install or enable **Pasal.id - Hukum Indonesia**. Complete its connection setup and start a new chat. Account and workspace policies may restrict these controls. Current OpenAI guidance describes local marketplaces and their install surfaces in [Package your plugin](https://developers.openai.com/plugins/build/plugins).
 
-## Optional: ChatGPT beta archive import (v0.1.7)
+## Optional: ChatGPT beta archive import (v0.1.9)
 
-Most ChatGPT users should install `v0.1.5` from the [official ChatGPT Plugin Directory](https://chatgpt.com/plugins/plugin_asdk_app_6ac09ba945e481918c4245256ea4022a) above. Only use archive import if your account or workspace specifically wants to test the separate `v0.1.7` beta ZIP release.
+Most ChatGPT users should install `v0.1.5` from the [official ChatGPT Plugin Directory](https://chatgpt.com/plugins/plugin_asdk_app_6ac09ba945e481918c4245256ea4022a) above. Only use archive import if your account or workspace specifically wants to test the separate `v0.1.9` beta ZIP release.
 
-Download the plugin ZIP and matching checksum from the [0.1.7 beta release](https://github.com/Aturio/pasal-id-mcp/releases/tag/pasal-id-plugin-v0.1.7) ([`pasal-id-0.1.7.zip`](https://github.com/Aturio/pasal-id-mcp/releases/download/pasal-id-plugin-v0.1.7/pasal-id-0.1.7.zip), 20 archive members and all four workflows — not GitHub's automatic repository source archive), or [build the reviewed source](../plugins/pasal-id/README.md). Where available, follow **Plugins → Add → Upload plugin archive → New Plugin → click to upload** and select the plugin ZIP. Availability depends on your account plan and workspace policy; this optional `v0.1.7` path is separate from the live `v0.1.5` public directory listing and from the verified Codex CLI setup above.
+Download the plugin ZIP and matching checksum from the [0.1.9 beta release](https://github.com/Aturio/pasal-id-mcp/releases/tag/pasal-id-plugin-v0.1.9) ([`pasal-id-0.1.9.zip`](https://github.com/Aturio/pasal-id-mcp/releases/download/pasal-id-plugin-v0.1.9/pasal-id-0.1.9.zip), 20 archive members and all four workflows — not GitHub's automatic repository source archive), or [build the reviewed source](../plugins/pasal-id/README.md). Where available, follow **Plugins → Add → Upload plugin archive → New Plugin → click to upload** and select the plugin ZIP. Availability depends on your account plan and workspace policy; this optional `v0.1.9` path is separate from the live `v0.1.5` public directory listing and from the verified Codex CLI setup above.
 
 The observed personal import displayed the bundled MCP server and all four skills, then offered **Open in desktop app**. Starting its citation workflow handed off to the ChatGPT desktop launcher; it did not produce a browser answer or establish an OAuth connection. If your host offers that handoff, open the same account in its desktop app, follow its installation or enablement prompts, and complete the Pasal.id browser connection when prompted. These native ChatGPT steps and desktop/mobile workflow execution have not been verified by our Codex tests. Do not treat successful archive import alone as a completed setup. Entering only an MCP endpoint in ChatGPT Developer mode does not install the four plugin workflows.
 

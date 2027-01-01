@@ -38,7 +38,8 @@ SKILLS = frozenset({
 })
 PUBLIC_TOOLS = frozenset({
     "search_legal", "resolve_law", "get_law_context", "read_law",
-    "search_court_decisions", "report_issue",
+    "search_court_decisions", "report_issue", "lookup_tax_rate",
+    "verify_legal_citations",
 })
 RELEASE_ROOT_FILES = ("plugin.json", "mcp.json", "LICENSE", "README.md")
 

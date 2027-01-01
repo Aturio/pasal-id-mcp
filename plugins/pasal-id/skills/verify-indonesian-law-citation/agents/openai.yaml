@@ -1,7 +1,7 @@
 interface:
-  display_name: "Verify an Indonesian citation"
-  short_description: "Compare citations with retrieved Pasal text"
-  default_prompt: "Use $verify-indonesian-law-citation to check Pasal 65 of UU 27/2022 and provide its exact text and source link."
+  display_name: "Cek kutipan pasal"
+  short_description: "Cocokkan kutipan dengan bunyi pasal dan buka sumbernya"
+  default_prompt: "Gunakan $verify-indonesian-law-citation untuk memeriksa Pasal 65 ayat (1) UU 27 Tahun 2022. Kutip bunyinya dan sertakan tautan sumbernya."
 dependencies:
   tools:
     - type: "mcp"

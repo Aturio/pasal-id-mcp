@@ -1,6 +1,6 @@
 # Citation comparison
 
-For multiple citations, resolve each distinct instrument once and reuse its identity. Compare all supplied type/number/year/jurisdiction components; a similar title is not identity agreement.
+For multiple citations or a draft passage, call `verify_legal_citations` first (`citations=[...]` for 1–25 references, or `text=...` to extract citations from draft prose) to check existence, exact node validity, `effective_legislative_status`, `effective_judicial_status`, `still_in_force`, `canonical_citation`, and recorded `mk_effects`. Reuse each returned `law_id` when calling `get_law_context` or `read_law` to quote exact wording. Resolve any remaining ambiguous or single instrument once and compare all supplied type/number/year/jurisdiction components; a similar title is not identity agreement.
 
 Use a compact table when it improves the user's review:
 

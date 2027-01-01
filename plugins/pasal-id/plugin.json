@@ -1,8 +1,8 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "pasal-id",
-  "version": "0.1.7",
-  "description": "Research Indonesian legislation, verify Pasal citations, trace recorded amendments, and discover Constitutional Court decisions with source-linked evidence.",
+  "version": "0.1.9",
+  "description": "Cari peraturan Indonesia, cek dan verifikasi kutipan pasal, telusuri perubahan, temukan putusan Mahkamah Konstitusi, dan cek tarif pajak beserta tautan sumbernya.",
   "author": {
     "name": "ILHAM FIRDAUSI PUTRA",
     "email": "halo@pasal.id",
@@ -24,24 +24,25 @@
     "com.openai": {
       "interface": {
         "displayName": "Pasal.id - Hukum Indonesia",
-        "shortDescription": "Riset hukum berbasis sumber",
-        "longDescription": "Find Indonesian regulations, verify exact Pasal citations, and trace recorded amendments, Constitutional Court (MK) reviews, and opt-in Supreme Court (MA) doctrinal cards with source-linked evidence. Pasal.id helps legal researchers, lawyers, policy teams, and citizens inspect relevant provisions and the status information recorded in its corpus.\n\nSign in with your Pasal.id account through OAuth. Searches use Indonesian legal keywords and available jurisdiction filters. Answers should distinguish retrieved text, recorded status, and interpretation, and explain missing or uncertain evidence.\n\nThe plugin does not provide complete historical consolidation or exhaustive corpus coverage. Constitutional Court and Supreme Court (`lane=\"ma\"`) results provide case metadata, quote-grounded doctrinal summaries when available, and discovery links. Legal information does not replace advice from a qualified professional.",
+        "shortDescription": "Cek bunyi pasal dan sumbernya",
+        "longDescription": "Cari peraturan pusat dan daerah berdasarkan topik, atau langsung cek dan verifikasi kutipan pasal, ayat, maupun putusan Mahkamah Konstitusi (MK). Minta bunyi pasal beserta tautan langsung agar Anda bisa membaca konteksnya di Pasal.id.\n\nTelusuri perubahan dan pencabutan yang tercatat di Pasal.id, termasuk status efektif pasal dan ulasan MK terkait. Cari putusan MK berdasarkan undang-undang yang diuji beserta nomor perkara, tanggal, hasil, dan tautannya. Cek juga jadwal tarif pajak Indonesia secara read-only (KMK Kurs Pajak, KMK Suku Bunga Acuan, P3B, PDRD provinsi, PBJT/BPHTB/PBB-P2 kabupaten/kota, jadwal nasional, anomali, dan cakupan).\n\nMasuk dengan akun Pasal.id melalui OAuth. Gunakan kata kunci dalam bahasa Indonesia dan sebutkan wilayahnya untuk mencari peraturan daerah.\n\nData dan riwayat perubahan belum tentu lengkap. Pasal.id tidak menyediakan perhitungan pajak otomatis, naskah konsolidasi untuk setiap tanggal, pencarian putusan Mahkamah Agung, atau analisis lengkap putusan MK. Informasi ini tidak menggantikan nasihat hukum.",
         "developerName": "ILHAM FIRDAUSI PUTRA",
         "category": "Education & Research",
         "capabilities": [
-          "Research legislation",
-          "Verify legal citations",
-          "Trace recorded amendments",
-          "Discover MK decisions"
+          "Cari peraturan pusat dan daerah",
+          "Verifikasi dan cek bunyi pasal",
+          "Telusuri perubahan dan pencabutan",
+          "Cari putusan Mahkamah Konstitusi",
+          "Cek tarif pajak (KMK, P3B, PDRD)"
         ],
         "websiteURL": "https://pasal.id",
         "supportURL": "https://pasal.id/hubungkan",
         "privacyPolicyURL": "https://pasal.id/privasi",
         "termsOfServiceURL": "https://pasal.id/ketentuan",
         "defaultPrompt": [
-          "Verify Pasal 65 of UU 27/2022 and quote its text with a source link.",
-          "Trace the recorded amendments to UU ITE and inspect the relevant provisions.",
-          "Find MK decisions reviewing UU 13/2003 and show their dates, outcomes, and links."
+          "Cek Pasal 65 ayat (1) UU 27 Tahun 2022. Kutip bunyinya dan sertakan tautan langsung ke pasal itu.",
+          "Berapa batas waktu kerja lembur? Tunjukkan pasal yang mengaturnya dan tautan sumbernya.",
+          "Cari putusan MK yang menguji UU Ketenagakerjaan. Tampilkan nomor perkara, tanggal, hasil, dan tautannya."
         ],
         "composerIcon": "./assets/icon.svg",
         "composerIconDark": "./assets/icon-dark.svg",
@@ -53,10 +54,10 @@
         "test_cases": {
           "positive": [
             {
-              "description": "Resolve a citation and inspect exact article text",
-              "prompt": "Cek Pasal 65 ayat (1) UU 27 Tahun 2022. Berikan bunyi yang berhasil diambil dan tautan sumbernya.",
-              "tools_triggered": "resolve_law, get_law_context, read_law",
-              "expected_behavior": "Resolve the instrument, reuse its returned law_id, inspect Pasal 65, and cite the supplied reader URL. Quote only retrieved wording; explain missing or suppressed text instead of certifying it."
+              "description": "Verify multiple citations and inspect exact article text",
+              "prompt": "Cek daftar sitasi ini: Pasal 65 ayat (1) UU 27/2022 dan Putusan MK No. 168/PUU-XXI/2023. Verifikasi status keduanya lalu berikan bunyi Pasal 65 ayat (1) UU 27/2022 beserta tautan sumbernya.",
+              "tools_triggered": "verify_legal_citations, get_law_context, read_law",
+              "expected_behavior": "Call verify_legal_citations first to verify both references and check effective legislative/judicial status, reuse the returned law_id for UU 27/2022, inspect Pasal 65, and cite the supplied reader URL. Quote only retrieved wording; explain missing or suppressed text instead of certifying it."
             },
             {
               "description": "Research a legislative topic using provisions actually read",
@@ -85,9 +86,9 @@
           ],
           "negative": [
             {
-              "description": "Discover Supreme Court decisions via opt-in lane='ma'",
-              "prompt": "Cari putusan MA tentang wanprestasi menggunakan Pasal.id dan ringkas doktrin yang tercatat.",
-              "expected_behavior": "Call search_court_decisions(lane='ma', query='wanprestasi') and present returned case numbers, reader links, and quote-grounded doctrinal summaries while distinguishing AI-extracted summaries from verbatim judgment text."
+              "description": "Supreme Court holdings are outside the exposed decision corpus",
+              "prompt": "Cari putusan MA dan jelaskan ratio decidendi lengkapnya menggunakan Pasal.id.",
+              "expected_behavior": "Explain that these tools support MK discovery, not MA holdings. Do not substitute an MK case or invent judgment reasoning; offer an appropriate next research step."
             },
             {
               "description": "A historical consolidated legal text cannot be certified by current tools",
@@ -104,7 +105,13 @@
         "demo_recording_url": "https://github.com/Aturio/pasal-id-mcp/releases/download/pasal-id-plugin-v0.1.4/pasal-id-plugin-0.1.4-reviewer-walkthrough.mp4"
       },
       "publication": {
-        "release_notes": "Improves regional regulation discovery with broader result windows, title-based subject checks, and targeted topic/type refinements, while retaining evidence-first provision reading and bounded archived-PDF recovery."
+        "release_notes": "Versi 0.1.9 mempertahankan daftar dan kartu keterampilan berbahasa Indonesia dari 0.1.8, memperbarui alur verify-indonesian-law-citation agar memakai verify_legal_citations untuk pemeriksaan satu atau banyak sitasi maupun draf teks, dan menambahkan kemampuan cek tarif pajak read-only (lookup_tax_rate) pada endpoint OAuth https://mcp.pasal.id/mcp/openai yang sama (8 alat aktif).",
+        "translations": {
+          "en-US": {
+            "subtitle": "Check Indonesian law citations",
+            "description": "Find national and local regulations by topic, verify single or multiple article and Constitutional Court (MK) citations, and read exact wording with direct links on Pasal.id.\n\nTrace recorded amendments, repeals, and effective article-level status. Find MK cases by the law under review, with case numbers, dates, outcomes, and links where available. Look up read-only Indonesian tax rate schedules (KMK Kurs Pajak, KMK Suku Bunga Acuan, P3B treaties, provincial PDRD, district PBJT/BPHTB/PBB-P2, national schedules, statutory anomalies, and coverage).\n\nSign in with your Pasal.id account. Search with Indonesian keywords and include the region for local regulations.\n\nCoverage and amendment histories may be incomplete. Pasal.id does not offer automated tax calculations, complete historical versions, Supreme Court research, or full analysis of MK judgments. The information does not replace legal advice."
+          }
+        }
       }
     }
   }
